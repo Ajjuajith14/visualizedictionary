@@ -1,89 +1,107 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient, isSupabaseConfigured, supabaseUrl, supabaseAnonKey, supabaseServiceKey } from "@/lib/supabase"
+import { createClient } from "@supabase/supabase-js"
 
 export const dynamic = "force-dynamic"
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, age, feedbackType, message, rating } = await request.json()
+    console.log("=== SAFE FEEDBACK API START ===")
+    
+    // Parse request
+    const body = await request.json()
+    const { name, email, age, feedbackType, message, rating } = body
+    
+    console.log("Request received:", {
+      hasName: !!name,
+      hasEmail: !!email,
+      hasAge: !!age,
+      hasFeedbackType: !!feedbackType,
+      hasMessage: !!message,
+      hasRating: !!rating
+    })
 
     if (!message || !message.trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
-    console.log("=== COMPREHENSIVE SUPABASE DEBUG ===")
+    // Environment check
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     
-    // 1. Environment Variables Check
-    console.log("🔍 Environment Variables:")
-    console.log("- NODE_ENV:", process.env.NODE_ENV)
-    console.log("- NEXT_PUBLIC_SUPABASE_URL exists:", !!process.env.NEXT_PUBLIC_SUPABASE_URL)
-    console.log("- NEXT_PUBLIC_SUPABASE_ANON_KEY exists:", !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
-    console.log("- SUPABASE_SERVICE_ROLE_KEY exists:", !!process.env.SUPABASE_SERVICE_ROLE_KEY)
+    console.log("Environment variables:")
+    console.log("- URL exists:", !!supabaseUrl)
+    console.log("- Service key exists:", !!supabaseServiceKey)
+    console.log("- Node env:", process.env.NODE_ENV)
     
-    // 2. Parsed Variables from lib/supabase
-    console.log("📋 Parsed Variables from lib/supabase:")
-    console.log("- supabaseUrl exists:", !!supabaseUrl)
-    console.log("- supabaseAnonKey exists:", !!supabaseAnonKey)
-    console.log("- supabaseServiceKey exists:", !!supabaseServiceKey)
-    console.log("- isSupabaseConfigured:", isSupabaseConfigured)
-    
-    // 3. Show partial values (first 20 chars)
-    console.log("🔑 Partial Values:")
-    console.log("- URL starts with:", supabaseUrl?.substring(0, 30))
-    console.log("- Anon key starts with:", supabaseAnonKey?.substring(0, 20))
-    console.log("- Service key starts with:", supabaseServiceKey?.substring(0, 20))
-    
-    // 4. Check if we'll get a mock client
-    const willUseMockClient = !isSupabaseConfigured || !supabaseServiceKey
-    console.log("🤖 Will use mock client:", willUseMockClient)
-    
-    if (willUseMockClient) {
-      console.log("❌ CRITICAL: Using mock client - data will NOT be saved!")
+    if (!supabaseUrl || !supabaseServiceKey) {
+      console.log("❌ Missing environment variables")
       return NextResponse.json({
         success: false,
-        error: "Database not properly configured",
+        error: "Server configuration error - missing environment variables",
         debug: {
-          isSupabaseConfigured,
-          hasServiceKey: !!supabaseServiceKey,
           hasUrl: !!supabaseUrl,
-          hasAnonKey: !!supabaseAnonKey
+          hasServiceKey: !!supabaseServiceKey,
+          nodeEnv: process.env.NODE_ENV
         }
       }, { status: 500 })
     }
 
-    // 5. Create client and test
-    console.log("🔧 Creating Supabase client...")
-    const supabase = createServerClient()
+    // Create Supabase client
+    console.log("Creating Supabase client...")
+    let supabase
     
-    // 6. Test connection
-    console.log("📡 Testing connection...")
-    const { data: testData, error: testError } = await supabase
-      .from("user_feedback")
-      .select("*")
-      .limit(1)
-    
-    console.log("📊 Connection test result:")
-    console.log("- Success:", !testError)
-    console.log("- Error message:", testError?.message)
-    console.log("- Error code:", testError?.code)
-    console.log("- Error details:", testError?.details)
-    console.log("- Error hint:", testError?.hint)
-    
-    if (testError) {
-      console.log("❌ Connection failed")
+    try {
+      supabase = createClient(supabaseUrl, supabaseServiceKey, {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      })
+      console.log("✅ Supabase client created")
+    } catch (clientError) {
+      console.error("❌ Failed to create client:", clientError)
       return NextResponse.json({
         success: false,
-        error: "Database connection failed",
-        details: {
-          message: testError.message,
-          code: testError.code,
-          details: testError.details,
-          hint: testError.hint
-        }
+        error: "Failed to initialize database client",
+        details: clientError instanceof Error ? clientError.message : "Unknown error"
       }, { status: 500 })
     }
 
-    // 7. Prepare and insert data
+    // Test connection
+    console.log("Testing connection...")
+    try {
+      const { data: testData, error: testError } = await supabase
+        .from("user_feedback")
+        .select("*")
+        .limit(1)
+      
+      console.log("Connection test:", {
+        success: !testError,
+        error: testError?.message,
+        code: testError?.code
+      })
+      
+      if (testError) {
+        return NextResponse.json({
+          success: false,
+          error: "Database connection failed",
+          details: {
+            message: testError.message,
+            code: testError.code,
+            details: testError.details
+          }
+        }, { status: 500 })
+      }
+    } catch (connectionError) {
+      console.error("❌ Connection test failed:", connectionError)
+      return NextResponse.json({
+        success: false,
+        error: "Connection test failed",
+        details: connectionError instanceof Error ? connectionError.message : "Unknown error"
+      }, { status: 500 })
+    }
+
+    // Prepare data
     const clientIP = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "127.0.0.1"
     const userAgent = request.headers.get("user-agent") || "Unknown"
 
@@ -98,51 +116,68 @@ export async function POST(request: NextRequest) {
       ip_address: clientIP,
     }
     
-    console.log("💾 Inserting data:", insertData)
+    console.log("Inserting data:", {
+      name: insertData.name,
+      hasEmail: !!insertData.email,
+      age: insertData.age,
+      feedbackType: insertData.feedback_type,
+      messageLength: insertData.message.length,
+      rating: insertData.rating
+    })
 
-    const { data, error } = await supabase
-      .from("user_feedback")
-      .insert(insertData)
-      .select()
-      .single()
+    // Insert data
+    try {
+      const { data, error } = await supabase
+        .from("user_feedback")
+        .insert(insertData)
+        .select()
+        .single()
 
-    console.log("📤 Insert result:")
-    console.log("- Success:", !error)
-    console.log("- Data:", data)
-    console.log("- Error message:", error?.message)
-    console.log("- Error code:", error?.code)
-    console.log("- Error details:", error?.details)
-    console.log("- Error hint:", error?.hint)
+      console.log("Insert result:", {
+        success: !error,
+        hasData: !!data,
+        error: error?.message,
+        code: error?.code
+      })
 
-    if (error) {
-      console.log("❌ Insert failed")
+      if (error) {
+        return NextResponse.json({
+          success: false,
+          error: "Failed to save feedback",
+          details: {
+            message: error.message,
+            code: error.code,
+            details: error.details,
+            hint: error.hint
+          }
+        }, { status: 500 })
+      }
+
+      console.log(`✅ Feedback saved successfully: ${data?.id}`)
+      console.log("=== SAFE FEEDBACK API END ===")
+
+      return NextResponse.json({
+        success: true,
+        message: "Feedback submitted successfully",
+        id: data?.id,
+      })
+
+    } catch (insertError) {
+      console.error("❌ Insert failed:", insertError)
       return NextResponse.json({
         success: false,
-        error: "Failed to save feedback",
-        details: {
-          message: error.message,
-          code: error.code,
-          details: error.details,
-          hint: error.hint
-        }
+        error: "Database insert failed",
+        details: insertError instanceof Error ? insertError.message : "Unknown error"
       }, { status: 500 })
     }
-
-    console.log(`✅ Success! Feedback saved with ID: ${data?.id}`)
-    console.log("=== DEBUG END ===")
-
-    return NextResponse.json({
-      success: true,
-      message: "Feedback submitted successfully",
-      id: data?.id,
-    })
 
   } catch (error) {
     console.error("💥 API Error:", error)
     return NextResponse.json({
       success: false,
       error: "Internal server error",
-      details: error instanceof Error ? error.message : "Unknown error"
+      details: error instanceof Error ? error.message : "Unknown error",
+      stack: error instanceof Error ? error.stack : undefined
     }, { status: 500 })
   }
 }

@@ -65,9 +65,7 @@ applications:
             # Also try the AWS recommended method as backup
             - echo "=== TRYING AWS METHOD AS BACKUP ==="
             - env | grep -E "^(NEXT_PUBLIC_|OPENAI_|GETIMG_|HUGGING_|RESEND_|SUPABASE_)" >> .env.production.backup || echo "No matching env vars found"
-            - echo ".env.production.backup contents:"
-            - cat .env.production.backup 2>/dev/null || echo "No backup file created"
-            
+            - echo ".env.production.backup contents:"            
             - npm run build
             
       artifacts:
