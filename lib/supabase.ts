@@ -20,11 +20,14 @@ function isValidSupabaseUrl(url: string | undefined): boolean {
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey && isValidSupabaseUrl(supabaseUrl))
 
 // Check if server-side Supabase is properly configured
-const isServerSupabaseConfigured = Boolean(
-  supabaseUrl && 
-  supabaseServiceKey && 
-  isValidSupabaseUrl(supabaseUrl)
-)
+const isServerSupabaseConfigured = Boolean(supabaseUrl && supabaseServiceKey && isValidSupabaseUrl(supabaseUrl))
+
+console.log("🔧 Supabase Configuration Check:")
+console.log("  - URL configured:", !!supabaseUrl)
+console.log("  - Anon key configured:", !!supabaseAnonKey)
+console.log("  - Service key configured:", !!supabaseServiceKey)
+console.log("  - Client configured:", isSupabaseConfigured)
+console.log("  - Server configured:", isServerSupabaseConfigured)
 
 // Create a mock client for when Supabase is not configured
 const createMockClient = () => ({
@@ -61,7 +64,7 @@ export function createServerClient() {
     console.error("❌ Server Supabase not configured!")
     console.error("Missing variables:", {
       url: !supabaseUrl,
-      serviceKey: !supabaseServiceKey
+      serviceKey: !supabaseServiceKey,
     })
     throw new Error("Supabase server configuration incomplete - missing environment variables")
   }
@@ -97,9 +100,4 @@ export function createServiceClient() {
 }
 
 // Export configuration status and variables for debugging
-export { 
-  supabaseUrl, 
-  supabaseAnonKey, 
-  supabaseServiceKey,
-  isServerSupabaseConfigured 
-}
+export { supabaseUrl, supabaseAnonKey, supabaseServiceKey, isServerSupabaseConfigured }
