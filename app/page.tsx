@@ -347,7 +347,7 @@ export default function HomePage() {
         </section>
 
         {/* Educational Trust & Quality Section */}
-        <section className="py-16 bg-white/50">
+        {/* <section className="py-16 bg-white/50">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-12">
@@ -384,7 +384,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* Why Kids Love Section */}
         <section className="py-16">
@@ -413,9 +413,6 @@ export default function HomePage() {
                   <Link href="/pricing" className="block text-gray-600 hover:text-blue-600 font-playful">
                     Pricing
                   </Link>
-                  <Link href="/features" className="block text-gray-600 hover:text-blue-600 font-playful">
-                    Features
-                  </Link>
                 </div>
               </div>
 
@@ -424,9 +421,6 @@ export default function HomePage() {
                 <div className="space-y-2">
                   <Link href="/contact" className="block text-gray-600 hover:text-blue-600 font-playful">
                     Contact Us
-                  </Link>
-                  <Link href="/help" className="block text-gray-600 hover:text-blue-600 font-playful">
-                    Help Center
                   </Link>
                 </div>
               </div>
