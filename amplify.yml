@@ -6,26 +6,6 @@ applications:
           commands:
             - npm ci
             
-            # === DEBUGGING: Check if environment variables exist ===
-            - echo "=== ENVIRONMENT VARIABLES DEBUG ==="
-            - echo "Node version:" $(node --version)
-            - echo "NPM version:" $(npm --version)
-            - echo "Current directory:" $(pwd)
-            - echo "Files in current directory:" $(ls -la)
-            
-            # Check if environment variables are set (without exposing values)
-            - echo "NEXT_PUBLIC_SUPABASE_URL exists:" $([ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && echo "YES" || echo "NO")
-            - echo "NEXT_PUBLIC_SUPABASE_ANON_KEY exists:" $([ -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ] && echo "YES" || echo "NO")
-            - echo "SUPABASE_SERVICE_ROLE_KEY exists:" $([ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && echo "YES" || echo "NO")
-            - echo "OPENAI_API_KEY exists:" $([ -n "$OPENAI_API_KEY" ] && echo "YES" || echo "NO")
-            
-            # Show first few characters of Supabase URL to verify it's correct
-            - echo "SUPABASE_URL starts with:" $(echo $NEXT_PUBLIC_SUPABASE_URL | cut -c1-20)
-            
-            # === CREATE .env.production ===
-            - echo "Creating .env.production file..."
-            - rm -f .env.production  # Remove any existing file
-            
             # Write environment variables
             - echo "OPENAI_API_KEY=$OPENAI_API_KEY" >> .env.production
             - echo "GETIMG_API_KEY=$GETIMG_API_KEY" >> .env.production
@@ -39,7 +19,7 @@ applications:
             - echo "NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL" >> .env.production
             - echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY" >> .env.production
             - echo "NEXT_PUBLIC_CLARITY_PROJECT_ID=$NEXT_PUBLIC_CLARITY_PROJECT_ID" >> .env.production
-            - echo "NEXT_PUBLIC_ENABLE_CLARITY_DEV=$NEXT_PUBLIC_ENABLE_CLARITY_DEV" >> .env.production
+            - echo "NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID" >> .env.production
             
             # === VERIFY .env.production was created ===
             - echo "=== .ENV.PRODUCTION DEBUG ==="
@@ -51,21 +31,8 @@ applications:
             - echo "=== .ENV.PRODUCTION CONTENTS (MASKED) ==="
             - sed 's/=.*/=***MASKED***/g' .env.production
             
-            # Verify specific Supabase variables are in the file
-            - echo "=== SUPABASE VARIABLES IN .ENV.PRODUCTION ==="
-            - echo "NEXT_PUBLIC_SUPABASE_URL in file:" $(grep -c "NEXT_PUBLIC_SUPABASE_URL" .env.production)
-            - echo "NEXT_PUBLIC_SUPABASE_ANON_KEY in file:" $(grep -c "NEXT_PUBLIC_SUPABASE_ANON_KEY" .env.production)
-            
         build:
-          commands:
-            - echo "=== BUILD PHASE DEBUG ==="
-            - echo "Current directory:" $(pwd)
-            - echo ".env.production exists before build:" $([ -f .env.production ] && echo "YES" || echo "NO")
-            
-            # Also try the AWS recommended method as backup
-            - echo "=== TRYING AWS METHOD AS BACKUP ==="
-            - env | grep -E "^(NEXT_PUBLIC_|OPENAI_|GETIMG_|HUGGING_|RESEND_|SUPABASE_)" >> .env.production.backup || echo "No matching env vars found"
-            - echo ".env.production.backup contents:"            
+          commands:          
             - npm run build
             
       artifacts:

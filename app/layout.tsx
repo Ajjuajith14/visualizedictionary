@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import "./globals.css"
 import { AuthProvider } from "@/lib/auth-context"
 import { Toaster } from "sonner"
-import { ClarityScript } from "@/components/analytics/clarity-script"
+import { GoogleAnalytics } from "@/components/analytics/google-analytics"
 
 export const metadata: Metadata = {
   title: "Visualize Dictionary - AI-Powered Visual Learning for Kids",
@@ -89,7 +89,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#ffffff" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <ClarityScript />
+        <GoogleAnalytics />
       </head>
       <body className="font-sans">
         <AuthProvider>
