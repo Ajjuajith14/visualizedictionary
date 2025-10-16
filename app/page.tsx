@@ -1,43 +1,59 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Mascot } from "@/components/ui/mascot"
-import { SearchBar } from "@/components/search-bar"
-import { WordResult } from "@/components/word-result"
-import { DailyWord } from "@/components/daily-word"
-import { TrialCounter } from "@/components/trial-counter"
-import { UpgradeModal } from "@/components/upgrade-modal"
-import { Navbar } from "@/components/navbar"
-import { useAuth } from "@/lib/auth-context"
-import { Brain, Palette, Zap, ArrowRight, BookOpen, Star, GraduationCap, Award, Heart, AlertCircle } from "lucide-react"
-import { toast } from "sonner"
-import type { WordResponse } from "@/lib/types"
-import { FeedbackModal } from "@/components/feedback-modal"
-import { StudentTestimonialsCarousel } from "@/components/student-testimonials-carousel"
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Mascot } from "@/components/ui/mascot";
+import { SearchBar } from "@/components/search-bar";
+import { WordResult } from "@/components/word-result";
+import { DailyWord } from "@/components/daily-word";
+import { TrialCounter } from "@/components/trial-counter";
+import { UpgradeModal } from "@/components/upgrade-modal";
+import { Navbar } from "@/components/navbar";
+import { useAuth } from "@/lib/auth-context";
+import {
+  Brain,
+  Palette,
+  Zap,
+  ArrowRight,
+  BookOpen,
+  Star,
+  GraduationCap,
+  Award,
+  Heart,
+  AlertCircle,
+} from "lucide-react";
+import { toast } from "sonner";
+import type { WordResponse } from "@/lib/types";
+import { FeedbackModal } from "@/components/feedback-modal";
+import { StudentTestimonialsCarousel } from "@/components/student-testimonials-carousel";
 
 export default function HomePage() {
-  const [isLoaded, setIsLoaded] = useState(false)
-  const [searchResult, setSearchResult] = useState<WordResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [imageLoading, setImageLoading] = useState(false)
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
-  const { user, profile, refreshProfile, error: authError } = useAuth()
-  const [showFeedbackModal, setShowFeedbackModal] = useState(false)
-  const year = new Date().getFullYear()
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [searchResult, setSearchResult] = useState<WordResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [imageLoading, setImageLoading] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const { user, profile, refreshProfile, error: authError } = useAuth();
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const year = new Date().getFullYear();
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 100)
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(() => setIsLoaded(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleSearch = async (word: string, responseType = "friendly") => {
     // At this point, validation has already been done in SearchBar component
-    setLoading(true)
-    setImageLoading(true)
-    setSearchResult(null)
+    setLoading(true);
+    setImageLoading(true);
+    setSearchResult(null);
 
     try {
       // Start the search API call
@@ -45,58 +61,60 @@ export default function HomePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ word, responseType }),
-      })
+      });
 
-      const data = await searchResponse.json()
+      const data = await searchResponse.json();
 
       // Handle any remaining server-side errors (like word not found in dictionary)
       if (!searchResponse.ok) {
-        let toastMessage = "An error occurred"
-        let toastDescription = "Please try again"
+        let toastMessage = "An error occurred";
+        let toastDescription = "Please try again";
 
         switch (data.type) {
           case "WORD_NOT_FOUND":
-            toastMessage = "Word Not Found! 🔍"
-            toastDescription = "This word wasn't found in our dictionary. Check the spelling?"
-            break
+            toastMessage = "Word Not Found! 🔍";
+            toastDescription =
+              "This word wasn't found in our dictionary. Check the spelling?";
+            break;
           case "INVALID_WORD":
-            toastMessage = "Invalid Word! ⚠️"
-            toastDescription = "This doesn't appear to be a real word. Try a different one?"
-            break
+            toastMessage = "Invalid Word! ⚠️";
+            toastDescription =
+              "This doesn't appear to be a real word. Try a different one?";
+            break;
           case "API_ERROR":
-            toastMessage = "Service Temporarily Unavailable! 🔧"
-            toastDescription = "Please try again in a moment"
-            break
+            toastMessage = "Service Temporarily Unavailable! 🔧";
+            toastDescription = "Please try again in a moment";
+            break;
           default:
-            toastMessage = data.error || "Something went wrong"
-            toastDescription = "Please try again with a different word"
+            toastMessage = data.error || "Something went wrong";
+            toastDescription = "Please try again with a different word";
         }
 
         // Show toast for server-side errors
         toast.error(toastMessage, {
           description: toastDescription,
           duration: 3000,
-        })
+        });
 
         // Reset the search state
-        setLoading(false)
-        setImageLoading(false)
-        setSearchResult(null)
-        return
+        setLoading(false);
+        setImageLoading(false);
+        setSearchResult(null);
+        return;
       }
 
       if (data.error) {
-        throw new Error(data.error)
+        throw new Error(data.error);
       }
 
       // Show the word definition immediately
-      setSearchResult(data)
-      setLoading(false)
+      setSearchResult(data);
+      setLoading(false);
 
       toast.success(`Found definition for "${word}"! 🎉`, {
         description: "Creating your visual... 🎨",
         duration: 2000,
-      })
+      });
 
       // Now generate the image asynchronously
       if (data.imagePrompt) {
@@ -108,44 +126,53 @@ export default function HomePage() {
               imagePrompt: data.imagePrompt,
               word: word,
             }),
-          })
+          });
           if (imageResponse.ok) {
-            const imageData = await imageResponse.json()
+            const imageData = await imageResponse.json();
             // Update the result with the generated image
-            setSearchResult((prev) => (prev ? { ...prev, image_url: imageData.image_url } : null))
+            setSearchResult((prev) =>
+              prev ? { ...prev, image_url: imageData.image_url } : null
+            );
             toast.success("Visual masterpiece ready! 🎨✨", {
               duration: 2000,
-            })
+            });
           } else {
-            toast.info("Definition ready! Visual couldn't be generated this time. 🖼️", {
-              duration: 2000,
-            })
+            toast.info(
+              "Definition ready! Visual couldn't be generated this time. 🖼️",
+              {
+                duration: 2000,
+              }
+            );
           }
         } catch (imageError) {
           // Image generation failed, but we still have the definition
-          toast.info("Definition ready! Visual couldn't be generated this time. 🖼️", {
-            duration: 2000,
-          })
+          toast.info(
+            "Definition ready! Visual couldn't be generated this time. 🖼️",
+            {
+              duration: 2000,
+            }
+          );
         } finally {
-          setImageLoading(false)
+          setImageLoading(false);
         }
       } else {
-        setImageLoading(false)
+        setImageLoading(false);
       }
     } catch (error: any) {
-      console.error("Search error:", error)
-      const errorMessage = error instanceof Error ? error.message : "An error occurred"
+      console.error("Search error:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "An error occurred";
 
       toast.error("Search Failed! 💥", {
         description: errorMessage,
         duration: 3000,
-      })
+      });
 
-      setSearchResult(null)
-      setLoading(false)
-      setImageLoading(false)
+      setSearchResult(null);
+      setLoading(false);
+      setImageLoading(false);
     }
-  }
+  };
 
   const handleUpgrade = async (plan: "monthly" | "yearly") => {
     try {
@@ -158,27 +185,27 @@ export default function HomePage() {
           userId: profile?.id,
           plan,
         }),
-      })
+      });
 
       if (response.ok) {
         toast.success("Upgrade successful! 🎉", {
           description: `Welcome to the ${plan} plan!`,
           duration: 2000,
-        })
-        setShowUpgradeModal(false)
+        });
+        setShowUpgradeModal(false);
         if (user) {
-          await refreshProfile()
+          await refreshProfile();
         }
       }
     } catch (error) {
       toast.error("Upgrade failed 😞", {
         description: "Please try again later",
         duration: 2000,
-      })
+      });
     }
-  }
+  };
 
-  const showConfigError = authError && authError.includes("Supabase")
+  const showConfigError = authError && authError.includes("Supabase");
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
@@ -200,7 +227,11 @@ export default function HomePage() {
         </div>
       )}
 
-      <main className={`transition-all duration-1000 ${isLoaded ? "animate-fade-in" : "opacity-0"}`}>
+      <main
+        className={`transition-all duration-1000 ${
+          isLoaded ? "animate-fade-in" : "opacity-0"
+        }`}
+      >
         <div className="container mx-auto px-4 py-16">
           <div className="text-center space-y-8 max-w-6xl mx-auto">
             {/* Hero Content */}
@@ -219,8 +250,9 @@ export default function HomePage() {
               </h1>
 
               <p className="text-xl md:text-2xl text-gray-600 font-playful max-w-4xl mx-auto leading-relaxed">
-                🌟 Turn every word into a visual adventure! Our AI creates beautiful visuales and detailed explanations
-                that make learning fun and comprehensive for children.
+                🌟 Turn every word into a visual adventure! Our AI creates
+                beautiful visuales and detailed explanations that make learning
+                fun and comprehensive for children.
               </p>
 
               <div className="flex justify-center items-center gap-6 text-sm text-gray-500 font-playful">
@@ -248,7 +280,11 @@ export default function HomePage() {
 
             {(loading || searchResult) && (
               <div className="mt-12">
-                <WordResult result={searchResult} loading={loading} imageLoading={imageLoading} />
+                <WordResult
+                  result={searchResult}
+                  loading={loading}
+                  imageLoading={imageLoading}
+                />
               </div>
             )}
 
@@ -275,10 +311,13 @@ export default function HomePage() {
                 <Card className="shadow-xl rounded-3xl border-2 border-blue-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer">
                   <CardHeader className="text-center p-8">
                     <Brain className="w-12 h-12 mx-auto mb-4 text-blue-500" />
-                    <CardTitle className="text-xl font-playful text-blue-700">Smart AI Brain</CardTitle>
+                    <CardTitle className="text-xl font-playful text-blue-700">
+                      Smart AI Brain
+                    </CardTitle>
                     <CardDescription className="font-playful text-blue-600">
-                      Our AI creates comprehensive learning cards with pronunciations, definitions, examples, and
-                      real-world scenarios - just like having a personal tutor!
+                      Our AI creates comprehensive learning cards with
+                      pronunciations, definitions, examples, and real-world
+                      scenarios - just like having a personal tutor!
                     </CardDescription>
                   </CardHeader>
                 </Card>
@@ -286,10 +325,13 @@ export default function HomePage() {
                 <Card className="shadow-xl rounded-3xl border-2 border-purple-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer">
                   <CardHeader className="text-center p-8">
                     <Palette className="w-12 h-12 mx-auto mb-4 text-purple-500" />
-                    <CardTitle className="text-xl font-playful text-purple-700">Beautiful Illustrations</CardTitle>
+                    <CardTitle className="text-xl font-playful text-purple-700">
+                      Beautiful Illustrations
+                    </CardTitle>
                     <CardDescription className="font-playful text-purple-600">
-                      Every word comes with a custom-generated, colorful cartoon illustration that helps visualize and
-                      remember the meaning better!
+                      Every word comes with a custom-generated, colorful cartoon
+                      illustration that helps visualize and remember the meaning
+                      better!
                     </CardDescription>
                   </CardHeader>
                 </Card>
@@ -297,10 +339,13 @@ export default function HomePage() {
                 <Card className="shadow-xl rounded-3xl border-2 border-pink-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer">
                   <CardHeader className="text-center p-8">
                     <Zap className="w-12 h-12 mx-auto mb-4 text-pink-500" />
-                    <CardTitle className="text-xl font-playful text-pink-700">Instant Learning</CardTitle>
+                    <CardTitle className="text-xl font-playful text-pink-700">
+                      Instant Learning
+                    </CardTitle>
                     <CardDescription className="font-playful text-pink-600">
-                      Get comprehensive word explanations, pronunciations, and visual aids in seconds! No waiting, just
-                      instant educational magic! ⚡
+                      Get comprehensive word explanations, pronunciations, and
+                      visual aids in seconds! No waiting, just instant
+                      educational magic! ⚡
                     </CardDescription>
                   </CardHeader>
                 </Card>
@@ -313,9 +358,12 @@ export default function HomePage() {
         <section className="py-16">
           <div className="container mx-auto px-4">
             <div className="text-center space-y-8 max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-playful text-gray-800">Ready to Start Learning? 🎓</h2>
+              <h2 className="text-3xl font-bold font-playful text-gray-800">
+                Ready to Start Learning? 🎓
+              </h2>
               <p className="text-lg text-gray-600 font-playful">
-                Join thousands of students already expanding their vocabulary with AI-powered learning cards!
+                Join thousands of students already expanding their vocabulary
+                with AI-powered learning cards!
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -400,38 +448,77 @@ export default function HomePage() {
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
                   <Mascot className="text-3xl" />
-                  <span className="text-xl font-bold font-playful text-gray-800">Visualize Dictionary</span>
+                  <span className="text-xl font-bold font-playful text-gray-800">
+                    Visualize Dictionary
+                  </span>
                 </div>
                 <p className="text-gray-600 font-playful">
-                  Making vocabulary learning magical with AI technology for students worldwide.
+                  Making vocabulary learning magical with AI technology for
+                  students worldwide.
                 </p>
               </div>
 
               <div>
-                <h4 className="font-bold font-playful text-gray-800 mb-4">Product</h4>
+                <h4 className="font-bold font-playful text-gray-800 mb-4 gap-2">
+                  Product
+                </h4>
                 <div className="space-y-2">
-                  <Link href="/pricing" className="block text-gray-600 hover:text-blue-600 font-playful">
+                  <Link
+                    href="/learn"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
+                    Learn
+                  </Link>
+                  <Link
+                    href="/example"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
+                    Example
+                  </Link>
+                  <Link
+                    href="/pricing"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
                     Pricing
                   </Link>
                 </div>
               </div>
 
               <div>
-                <h4 className="font-bold font-playful text-gray-800 mb-4">Support</h4>
+                <h4 className="font-bold font-playful text-gray-800 mb-4">
+                  Support
+                </h4>
                 <div className="space-y-2">
-                  <Link href="/contact" className="block text-gray-600 hover:text-blue-600 font-playful">
+                  <Link
+                    href="/about"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
+                    About Us
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
                     Contact Us
                   </Link>
                 </div>
               </div>
 
               <div>
-                <h4 className="font-bold font-playful text-gray-800 mb-4">Legal</h4>
+                <h4 className="font-bold font-playful text-gray-800 mb-4">
+                  Legal
+                </h4>
                 <div className="space-y-2">
-                  <Link href="/privacy" className="block text-gray-600 hover:text-blue-600 font-playful">
+                  <Link
+                    href="/privacy"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
                     Privacy Policy
                   </Link>
-                  <Link href="/terms" className="block text-gray-600 hover:text-blue-600 font-playful">
+                  <Link
+                    href="/terms"
+                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                  >
                     Terms of Service
                   </Link>
                 </div>
@@ -440,15 +527,23 @@ export default function HomePage() {
 
             <div className="border-t mt-8 pt-8 text-center">
               <p className="text-gray-500 font-playful">
-                © {year} Visualize Dictionary. Made with ❤️ for curious young minds.
+                © {year} Visualize Dictionary. Made with ❤️ for curious young
+                minds.
               </p>
             </div>
           </div>
         </div>
       </footer>
 
-      <UpgradeModal open={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} onUpgrade={handleUpgrade} />
-      <FeedbackModal open={showFeedbackModal} onClose={() => setShowFeedbackModal(false)} />
+      <UpgradeModal
+        open={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        onUpgrade={handleUpgrade}
+      />
+      <FeedbackModal
+        open={showFeedbackModal}
+        onClose={() => setShowFeedbackModal(false)}
+      />
     </div>
-  )
+  );
 }
