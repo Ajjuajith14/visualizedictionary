@@ -366,7 +366,7 @@ export default function LearnPage() {
               size="lg"
               className="px-8 py-6 text-lg rounded-2xl border-2 border-gray-300 hover:border-gray-400 transition-all bg-transparent"
             >
-              <Link href="/examples">See Examples</Link>
+              <Link href="/example">See Examples</Link>
             </Button>
           </div>
         </section>
