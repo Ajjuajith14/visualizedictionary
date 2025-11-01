@@ -1,0 +1,265 @@
+VisualizeDictionary.com — LLM Specification (llm.txt)
+Updated: 2025-10-13 15:11:53
+
+# 0) One‑liner
+Generate child‑safe, memorable visual explanations for vocabulary: each word → clear definition, 1–3 example sentences, and 1–2 AI images tailored to the sense and age group.
+
+# 1) Vision & Goals
+- Help learners (kids, students, ESL) retain vocabulary via dual‑coding (text + image).
+- Keep images age‑appropriate, culturally neutral by default, and bias‑aware.
+- Deliver fast results (<2s cached, <10s on cold image generation).
+- Support bilingual captions later (English first; Indian languages next).
+
+# 2) Primary Users & Personas
+- Kids (6–12): simple, concrete visuals, bright scenes, no text in image.
+- Teens/ESL (13–19): slightly abstract visuals, everyday contexts.
+- Teachers/Parents: printable sheets, class collections.
+- Power learners/test prep: nuanced senses, synonyms/antonyms, collocations.
+
+# 3) Core Product Flow
+1) User enters a word (optionally part of speech & age band).
+2) System disambiguates sense (definitions ranked by frequency + context).
+3) LLM drafts: friendly definition, 2–3 examples, synonyms, antonyms, collocations, phonetics.
+4) Image prompts generated for the chosen sense; NSFW/unsafe blocked.
+5) Images generated or retrieved from cache; card rendered; user can save/print.
+6) Analytics logged (word, sense id, time, success, latency).
+
+# 4) Content Policy (Kid‑safe Defaults)
+- Block/flag: violence, sexual content, illegal drugs, hate symbols, graphic injury.
+- For homographs with adult senses (e.g., "joint"), default to kid‑safe senses; require explicit adult‑study mode (18+ gated) to access restricted senses.
+- Image prompts inject safety tags: “no blood, no violence, no nudity, kid‑friendly, classroom‑safe”.
+- Geography/culture: avoid stereotypes; prefer neutral, inclusive depictions unless user localizes.
+
+# 5) Data Model (canonical)
+Word
+  - id: string (slug)
+  - text: string
+  - language: "en"
+  - phonetics: [{ "ipa": "/wɜːd/", "audio_url": null }]
+  - senses: [
+      {
+        "sense_id": "word_1",
+        "pos": "noun",
+        "definition_simple": "…",
+        "definition_exam_ready": "…",
+        "examples": ["…", "…"],
+        "synonyms": ["…"],
+        "antonyms": ["…"],
+        "collocations": ["…"],
+        "frequency": 0.73,
+        "difficulty_cefr": "A2",
+        "image_specs": [
+          {
+            "style": "photorealistic|illustration|flat|3D",
+            "prompt_core": "…",
+            "negative": "gore, violence, nudity, text, watermark, logo",
+            "safety_tags": ["kid‑safe", "classroom"],
+            "seed": null,
+            "resolution": "1024x1024"
+          }
+        ]
+      }
+    ]
+  - tags: ["kid‑safe","science","verb","animal"…]
+  - meta: { "source": ["Oxford","WordNet","Wiktionary"], "license_notes": "see /legal" }
+  - updated_at: ISO8601
+
+# 6) JSON Exchange Schemas
+
+## 6.1 User → API (/api/words/generate)
+{
+  "word": "photosynthesis",
+  "age_band": "kid|teen|adult",
+  "level_hint": "A1|A2|B1|B2|C1|C2|null",
+  "context_sentence": "We learned how plants make food.",
+  "style_pref": "illustration|photorealistic|null",
+  "num_images": 1
+}
+
+## 6.2 LLM → App (authoritative content)
+{
+  "word": "photosynthesis",
+  "pronunciation": "/ˌfəʊtəʊˈsɪnθəsɪs/",
+  "part_of_speech": "noun",
+  "sense_key": "process_plant_food",
+  "kid_safe": true,
+  "definition_simple": "The way green plants make their own food using sunlight.",
+  "definition_exam_ready": "A process in which plants use light energy to convert carbon dioxide and water into glucose and oxygen.",
+  "examples": [
+    "Leaves use sunlight for photosynthesis.",
+    "Photosynthesis helps produce the oxygen we breathe."
+  ],
+  "synonyms": ["light-driven sugar production"],
+  "antonyms": [],
+  "collocations": ["rate of photosynthesis", "photosynthesis in leaves"],
+  "cefr_level": "B1",
+  "image_prompts": [
+    {
+      "prompt": "A kid‑friendly diagram‑like scene showing a green plant with leaves in sunlight, arrows indicating sunlight, water from soil, and bubbles of oxygen, bright and clean, classroom poster, no text labels",
+      "negative": "blood, violence, weapons, nudity, watermark, logos, text",
+      "style": "illustration",
+      "resolution": "1024x1024",
+      "safety": ["kid‑safe","classroom"]
+    }
+  ]
+}
+
+## 6.3 Image Gen Request (App → Image Engine)
+{
+  "prompt": "…",
+  "negative_prompt": "…",
+  "size": "1024x1024",
+  "seed": null,
+  "num_images": 1,
+  "safety": true
+}
+
+## 6.4 Persisted Card (for caching/printing)
+{
+  "card_id": "photosynthesis_word_1_v3",
+  "word_id": "photosynthesis",
+  "sense_id": "word_1",
+  "age_band": "kid",
+  "image_hash": "sha256:…",
+  "render_params": { "theme": "light", "ratio": "1:1" },
+  "created_at": "2025-10-13T14:00:00+05:30"
+}
+
+# 7) Prompt Engineering Templates
+
+## 7.1 Definition & Examples (system prompt)
+You are a patient vocabulary tutor for kids and ESL learners. Write a single best sense for the user’s intent. Keep it kid‑safe. Prefer concrete, visualizable scenes. Use globally neutral names and places.
+
+Constraints:
+- definition_simple ≤ 20 words (kid band), ≤ 28 words (teen).
+- 2–3 example sentences, ≤ 12 words each, everyday context, no proper nouns.
+- If multiple senses exist, choose the most common *kid‑safe* one unless context disambiguates.
+
+Return JSON per 6.2.
+
+## 7.2 Image Prompt Synthesis (assistant/planner)
+Task: Convert the chosen sense into a clear, single‑scene, kid‑safe image prompt.
+
+Checklist:
+- Subject: 1 primary subject, max 2 secondary elements.
+- Setting: one simple background; avoid clutter.
+- Action: 1 verb; frozen moment.
+- Style: "photorealistic" (teen) or "illustration" (kid) by default.
+- Safety: add "no text, no watermark, no logos, no nudity, no violence".
+- Colors: cheerful but natural; avoid flags/religious/political symbols.
+
+Template:
+“{subject} in {setting}, {action/pose}, {age_band}‑friendly, simple background, soft lighting, high detail, {style}. no text, no watermark, no logos, no violence, no nudity.”
+
+## 7.3 Negative Prompt (always)
+“text, captions, watermarks, logos, gore, blood, injury, weapons, cigarettes, alcohol, drugs, hate symbols, nudity, lingerie, swimsuit, suggestive, political flags, religious symbols”
+
+# 8) Sense Disambiguation Logic
+- Rank senses by: (freq prior) × (context similarity) × (age‑safety weight).
+- If multiple senses tie, choose the more concrete one for kids.
+- If user supplies a context sentence, embed and re‑rank by cosine similarity to gloss embeddings.
+
+# 9) Retrieval Sources (for definitions) — integration guidance
+- Free/open: WordNet/Wiktionary; cross‑check with usage corpora for examples.
+- Commercial (optional later): Oxford/LDOCE/Merriam; store only derived fields allowed by license.
+- IPA & audio: use open TTS/phonemizer for fallback when audio missing.
+- Caching: redis by (word, pos, sense_key, age_band).
+
+# 10) Safety & Moderation
+- Text moderation: block list (NSFW lexicon) + LLM safety pass for prompts/results.
+- Image moderation: pre‑prompt filters; post‑generation perceptual checks (nudity/violence classifiers).
+- Adult/medical/anatomy words: allow text definitions in teen/adult mode; lock image generation by default unless purely anatomical and classroom‑safe.
+- Logging for audits: store moderation decisions with reasons.
+
+# 11) Architecture (proposed)
+- Frontend: Next.js + React + Tailwind (cards, print views, collections).
+- API: FastAPI/Node (serverless friendly).
+- LLM: OpenAI compatible endpoint (or self‑host), JSON‑mode responses using schemas in §6.
+- Image: pluggable engines (Stable Diffusion, FLUX/SDXL variants, or API). Abstraction layer exposes /image/generate.
+- Storage: Postgres (words, senses, cards), S3/Supabase storage (images), Redis (cache).
+- Observability: structured logs (word, latency, cache hit), traces, alerting.
+- i18n: store bilingual text; images remain language‑agnostic.
+
+# 12) API Endpoints (draft)
+GET  /api/words/:word?age_band&level_hint&context     → ranked senses + content (LLM backed + cache)
+POST /api/words/generate                               → body §6.1, returns §6.2
+POST /api/images                                       → body §6.3, returns image_url(s)
+GET  /api/cards/:card_id                               → persisted card
+POST /api/collections                                  → user saves multiple cards
+GET  /api/health                                       → ok, version, model sha
+
+# 13) UI Contract (Card)
+- 1:1 image (1024), word + IPA, part of speech
+- simple definition + exam‑ready definition toggle
+- examples (2–3 bullets), synonyms, antonyms, collocations
+- “Regenerate image”, “Change style”, “Print”, “Save to Collection”
+
+# 14) Evaluation & QA
+Automated
+- Definition quality (rubric: clarity, correctness, age suitability) via LLM judge.
+- Image–sense alignment score using CLIP similarity.
+- Latency SLO: p95 < 8s cold, < 2s cached.
+Human‑in‑the‑loop
+- Teacher review queue for newly added difficult words.
+- Flag/feedback button on each card.
+
+# 15) Edge Cases
+- Homographs: “bat (animal vs. club)”, default to animal for kids.
+- Abstract words: produce metaphorical but concrete scenes (e.g., “freedom” → child flying kite).
+- Proper nouns: avoid brand logos; use generic substitutes.
+- Plurals/inflections: lemmatize; map to base entry.
+- Offensive slurs: block or restrict to adult study mode with no images.
+
+# 16) Rate Limiting & Abuse
+- 60 req/min IP; 10 image gens/min user; exponential backoff.
+- Shared cache for popular words (e.g., “apple”, “run”).
+
+# 17) Telemetry (fields)
+- user_id (hashed/anon), word, selected_sense, age_band
+- cache_hit (bool), gen_time_ms_text, gen_time_ms_image
+- moderation_flags[], errors[]
+
+# 18) Pricing & Credits (placeholder)
+- Free tier: N requests/day, cached images only.
+- Pro: credits for fresh image generations; class collections; print packs.
+- Education license: classroom seats, bulk printing, offline packs.
+
+# 19) Roadmap (90 days)
+- v0: MVP (definitions + single image, cache, safety)
+- v1: Collections, print PDF, offline pack
+- v2: Bilingual captions, teacher console, curriculum packs
+- v3: Mobile app, spaced repetition, progress tracking
+
+# 20) Worked Examples
+
+## 20.1 “giraffe” (kid, illustration)
+Definition_simple: “A very tall animal with a long neck.”
+Examples: “A giraffe eats leaves.” “We saw a giraffe at the zoo.”
+Image prompt: “A friendly giraffe eating green leaves from a tall tree in a sunny savanna, kid‑friendly, simple background, bright daylight, illustration, no text, no watermark, no logos, no violence, no nudity.”
+
+## 20.2 “bank” (teen, photorealistic, context = river)
+Context: “We walked beside the river bank.”
+Sense: land beside a river.
+Definition_simple: “The ground along the edge of a river.”
+Examples: “We sat on the river bank.” “The boat reached the bank.”
+Image prompt: “A calm river with grassy ground along the edge where two people sit, teen‑friendly, natural daylight, photorealistic, no text, no watermark, no logos, no violence, no nudity.”
+
+# 21) Implementation Notes for Dev
+- Enforce JSON schema with zod/yup; reject non‑conformant LLM output; auto‑repair with ‘repair‑json’ pass if needed.
+- Deterministic seeds for reproducible classroom sheets.
+- CDN for cached images; stale‑while‑revalidate.
+- Print generator (A4/Letter) with 2–4 cards per page; no in‑image text.
+
+# 22) Ownership & Branding
+- Brand: VisualizeDictionary.com
+- Tagline: “See the word. Remember it.”
+- Default image styles: kids → illustration, teens → photorealistic.
+- Accessibility: alt text auto‑generated; WCAG AA color contrast in UI.
+
+# 23) To‑Do (open items)
+- Finalize licenses & attributions page.
+- Add transliteration & audio for Indian languages in phase v2.
+- Build teacher import (CSV word lists) → batch cards.
+- Add gentle on‑device caching for mobile web.
+
+— End of llm.txt —

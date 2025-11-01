@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Block unnecessary folders (if any)
+Disallow: /api/
+Disallow: /admin/
+Disallow: /_next/
+Disallow: /static/
+
+# Sitemap location
+Sitemap: https://visualizedictionary.com/sitemap.xml

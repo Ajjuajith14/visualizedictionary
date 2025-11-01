@@ -200,7 +200,7 @@ export default function ContactPage() {
               <CardContent className="p-6 text-center space-y-4">
                 <Mail className="w-8 h-8 text-green-500 mx-auto" />
                 <h3 className="text-xl font-bold font-playful text-green-700">Email Us</h3>
-                <p className="text-green-600 font-playful">hello@Visualize Dictionary.com</p>
+                <p className="text-green-600 font-playful">meaningwithai@gmail.com</p>
                 <p className="text-sm text-green-500 font-playful">We typically respond within 24 hours!</p>
               </CardContent>
             </Card>

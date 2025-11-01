@@ -1,81 +1,72 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase"
+import { type NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
-export const dynamic = "force-dynamic"
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function json(res: Record<string, any>, status = 200) {
+  return NextResponse.json(res, { status });
+}
+function badRequest(error: string) {
+  return json({ ok: false, error }, 400);
+}
+function serverError(error: string) {
+  return json({ ok: false, error }, 500);
+}
+async function parseBody(req: NextRequest) {
+  const ct = req.headers.get("content-type") || "";
+  if (ct.includes("application/json")) return await req.json();
+  if (ct.includes("multipart/form-data")) {
+    const fd = await req.formData();
+    return Object.fromEntries(fd.entries());
+  }
+  throw new Error("Unsupported Content-Type");
+}
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, message } = await request.json()
+    const body = await parseBody(request);
 
-    // Validation
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: "Name is required" }, { status: 400 })
+    const name = String(body.name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const message = String(body.message || "").trim();
+
+    if (!name || !email || !message) {
+      return badRequest("Name, email, and message are required");
     }
-
-    if (!email || !email.trim()) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 })
-    }
-
-    if (!message || !message.trim()) {
-      return NextResponse.json({ error: "Message is required" }, { status: 400 })
-    }
-
-    // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 })
+      return badRequest("Please enter a valid email address");
     }
 
-    console.log(`📧 New contact message from: ${email}`)
-
-    // if (!isSupabaseConfigured) {
-    //   console.warn("Contact form submitted but database not configured")
-    //   return NextResponse.json({
-    //     success: true,
-    //     message: "Message received! We'll get back to you soon.",
-    //   })
-    // }
-
-    const supabase = createServerClient()
-    const clientIP = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "127.0.0.1"
-    const userAgent = request.headers.get("user-agent") || "Unknown"
-
-    // Prepare the data to insert
-    const insertData = {
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      message: message.trim(),
-      user_agent: userAgent,
-      ip_address: clientIP,
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return serverError("Server configuration error");
     }
 
-    console.log("💾 Attempting to save contact message to database")
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
 
-    // Save to database
-    const { data, error } = await supabase.from("contact_messages").insert(insertData).select().single()
+    const userAgent = request.headers.get("user-agent") || null;
 
-    if (error) {
-      console.error("❌ Contact message submission error:", error)
-      // Still return success to user, but log the error
-      return NextResponse.json({
-        success: true,
-        message: "Message received! We'll get back to you soon.",
+    const { data, error } = await supabase
+      .from("contact_messages")
+      .insert({
+        name,
+        email,
+        message,
+        user_agent: userAgent,
+        created_at: new Date().toISOString(),
       })
-    }
+      .select("id")
+      .single();
 
-    console.log(`✅ Contact message saved successfully: ${data?.id}`)
+    if (error) return serverError("Database insert failed");
 
-    return NextResponse.json({
-      success: true,
-      message: "Message sent successfully! We'll get back to you soon.",
-      id: data?.id,
-    })
-  } catch (error) {
-    console.error("💥 Contact API error:", error)
-
-    return NextResponse.json({
-      success: true,
-      message: "Message received! We'll get back to you soon.",
-    })
+    return json({ ok: true, id: data.id }, 201);
+  } catch {
+    return serverError("Internal server error");
   }
 }
