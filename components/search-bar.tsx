@@ -1,85 +1,160 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { Search, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
 import { toast } from "sonner"
+import Fuse from "fuse.js"
+import { getResponseTypeLabel, type ResponseType } from "@/lib/promptai"
 
 interface SearchBarProps {
   onSearch: (query: string, responseType?: string) => Promise<void>
   loading?: boolean
 }
 
+let fuseInstance: Fuse<string> | null = null
+let wordsLoaded = false
+
+async function loadWordList(): Promise<Fuse<string>> {
+  if (fuseInstance) return fuseInstance
+
+  try {
+    const { default: words } = await import("an-array-of-english-words")
+    const wordList = Array.isArray(words) ? words : []
+
+    fuseInstance = new Fuse(wordList, {
+      threshold: 0.3,
+      distance: 100,
+      minMatchCharLength: 2,
+      keys: [""],
+      includeScore: true,
+    })
+
+    wordsLoaded = true
+    return fuseInstance
+  } catch (error) {
+    console.error("[v0] Failed to load word list:", error)
+    throw error
+  }
+}
+
 export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
   const [query, setQuery] = useState("")
-  const [responseType, setResponseType] = useState("friendly")
+  const [responseType, setResponseType] = useState<ResponseType>("simple")
+  const [suggestions, setSuggestions] = useState<string[]>([])
+  const [isOpen, setIsOpen] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(-1)
+  const [fuse, setFuse] = useState<Fuse<string> | null>(null)
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    loadWordList()
+      .then(setFuse)
+      .catch(() => {
+        console.error("[v0] Autocomplete unavailable")
+      })
+  }, [])
+
+  const searchSuggestions = useCallback(
+    (searchQuery: string) => {
+      if (!fuse || !searchQuery || searchQuery.length < 2) {
+        setSuggestions([])
+        setIsOpen(false)
+        return
+      }
+
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+
+      debounceTimerRef.current = setTimeout(() => {
+        const trimmedQuery = searchQuery.trim().toLowerCase()
+        const fuzzyResults = fuse.search(trimmedQuery, { limit: 20 })
+
+        const prefixMatches: string[] = []
+        const otherMatches: string[] = []
+
+        fuzzyResults.forEach((result) => {
+          const word = result.item
+          if (word.toLowerCase().startsWith(trimmedQuery)) {
+            prefixMatches.push(word)
+          } else {
+            otherMatches.push(word)
+          }
+        })
+
+        const combined = [...prefixMatches, ...otherMatches].slice(0, 8)
+
+        setSuggestions(combined)
+        setIsOpen(combined.length > 0)
+        setSelectedIndex(-1)
+      }, 150)
+    },
+    [fuse],
+  )
 
   const validateWord = (word: string): { isValid: boolean; error?: string; description?: string } => {
-    // Validation 1: Check if word exists and is a string
     if (!word || typeof word !== "string") {
       return {
         isValid: false,
-        error: "Please Enter a Word! 📝",
+        error: "Please Enter a Word!",
         description: "Type a word to learn about",
       }
     }
 
-    // Validation 2: Check for spaces in the word
     if (word.includes(" ") || word.trim() !== word) {
       return {
         isValid: false,
-        error: "No Spaces Allowed! 🚫",
+        error: "No Spaces Allowed!",
         description: "Please enter a single word without spaces",
       }
     }
 
-    // Validation 3: Check word length (max 30 characters)
     if (word.length > 30) {
       return {
         isValid: false,
-        error: "Word Too Long! 📏",
+        error: "Word Too Long!",
         description: `Please enter a word with less than 30 characters (current: ${word.length})`,
       }
     }
 
-    // Validation 4: Check for minimum length
     if (word.length < 1) {
       return {
         isValid: false,
-        error: "Please Enter a Word! 📝",
+        error: "Please Enter a Word!",
         description: "Type a word to learn about",
       }
     }
 
-    // Validation 5: Check for special characters (only allow letters, hyphens, and apostrophes)
     const validWordPattern = /^[a-zA-Z'-]+$/
     if (!validWordPattern.test(word)) {
       return {
         isValid: false,
-        error: "Invalid Characters! ❌",
+        error: "Invalid Characters!",
         description: "Only letters, hyphens (-), and apostrophes (') are allowed",
       }
     }
 
-    // Validation 6: Check for repeated characters (like "aaaaaaa")
     const repeatedCharPattern = /(.)\1{4,}/
     if (repeatedCharPattern.test(word)) {
       return {
         isValid: false,
-        error: "Not a Real Word! 🤔",
+        error: "Not a Real Word!",
         description: "Please enter a real word without too many repeated characters",
       }
     }
 
-    // Validation 7: Check for common non-words
     const commonNonWords = ["asdf", "qwerty", "zxcv", "hjkl", "test", "abc", "xyz", "aaa", "bbb", "ccc"]
     if (commonNonWords.includes(word.toLowerCase())) {
       return {
         isValid: false,
-        error: "Please Enter a Real Word! 📚",
+        error: "Please Enter a Real Word!",
         description: "Try searching for a common English word",
       }
     }
@@ -93,18 +168,14 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
     if (loading) return
 
     const trimmedQuery = query.trim()
-
-    // Client-side validation
     const validation = validateWord(trimmedQuery)
 
     if (!validation.isValid) {
-      // Show toast immediately for validation errors
       toast.error(validation.error!, {
         description: validation.description,
         duration: 4000,
       })
 
-      // Also show a visual feedback in the input
       const inputElement = document.querySelector('input[type="text"]') as HTMLInputElement
       if (inputElement) {
         inputElement.style.borderColor = "#ef4444"
@@ -118,50 +189,91 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
       return
     }
 
-    // If validation passes, proceed with search
+    setIsOpen(false)
+    setSuggestions([])
+
     try {
       await onSearch(trimmedQuery, responseType)
     } catch (error) {
-      // Handle any other errors from the search function
       console.error("Search error:", error)
-      toast.error("Search Failed! 💥", {
+      toast.error("Search Failed!", {
         description: "Something went wrong. Please try again.",
         duration: 4000,
       })
     }
   }
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !loading) {
-      handleSubmit(e)
+  const selectSuggestion = useCallback(
+    (word: string) => {
+      setQuery(word)
+      setIsOpen(false)
+      setSuggestions([])
+      setSelectedIndex(-1)
+
+      const validation = validateWord(word)
+      if (validation.isValid) {
+        onSearch(word, responseType)
+      }
+    },
+    [onSearch, responseType],
+  )
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isOpen || suggestions.length === 0) {
+      if (e.key === "Enter" && !loading) {
+        handleSubmit(e)
+      }
+      return
+    }
+
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault()
+        setSelectedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : prev))
+        break
+      case "ArrowUp":
+        e.preventDefault()
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1))
+        break
+      case "Enter":
+        e.preventDefault()
+        if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
+          selectSuggestion(suggestions[selectedIndex])
+        } else {
+          handleSubmit(e)
+        }
+        break
+      case "Escape":
+        e.preventDefault()
+        setIsOpen(false)
+        setSuggestions([])
+        setSelectedIndex(-1)
+        break
     }
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     setQuery(value)
+    searchSuggestions(value)
 
-    // Real-time validation feedback (optional - show subtle hints)
     if (value.length > 25) {
-      // Show warning when approaching limit
-      toast.warning("Getting close to character limit! ⚠️", {
+      toast.warning("Getting close to character limit!", {
         description: `${30 - value.length} characters remaining`,
         duration: 2000,
       })
     }
 
-    // Check for spaces in real-time
     if (value.includes(" ")) {
-      toast.error("No Spaces Allowed! 🚫", {
+      toast.error("No Spaces Allowed!", {
         description: "Please enter a single word without spaces",
         duration: 3000,
       })
     }
 
-    // Check for special characters in real-time
     const validWordPattern = /^[a-zA-Z'-]*$/
     if (value && !validWordPattern.test(value)) {
-      toast.error("Invalid Characters! ❌", {
+      toast.error("Invalid Characters!", {
         description: "Only letters, hyphens (-), and apostrophes (') are allowed",
         duration: 3000,
       })
@@ -171,17 +283,57 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
   return (
     <div className="w-full max-w-2xl mx-auto space-y-4">
       <form onSubmit={handleSubmit} className="flex gap-2">
-        <div className="flex-1">
-          <Input
-            type="text"
-            placeholder="Enter a word to visualize..."
-            value={query}
-            onChange={handleInputChange}
-            onKeyPress={handleKeyPress}
-            disabled={loading}
-            className="text-lg py-3 px-4 transition-all duration-200"
-            maxLength={35} // Allow a bit more for user experience, but validate at 30
-          />
+        <div className="flex-1 relative">
+          <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <PopoverTrigger asChild>
+              <div className="relative">
+                <Input
+                  ref={inputRef}
+                  type="text"
+                  placeholder="Enter a word to visualize..."
+                  value={query}
+                  onChange={handleInputChange}
+                  onKeyDown={handleKeyDown}
+                  disabled={loading}
+                  className="text-lg py-3 px-4 pr-24 transition-all duration-200"
+                  maxLength={35}
+                  autoComplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={isOpen}
+                  aria-controls="autocomplete-list"
+                />
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 border border-blue-200">
+                    {getResponseTypeLabel(responseType)}
+                  </span>
+                </div>
+              </div>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-[var(--radix-popover-trigger-width)] p-0"
+              align="start"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <Command>
+                <CommandList id="autocomplete-list">
+                  <CommandEmpty>No suggestions found</CommandEmpty>
+                  <CommandGroup>
+                    {suggestions.map((word, index) => (
+                      <CommandItem
+                        key={word}
+                        value={word}
+                        onSelect={() => selectSuggestion(word)}
+                        className={`cursor-pointer ${index === selectedIndex ? "bg-accent" : ""}`}
+                      >
+                        {word}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
         <Button type="submit" disabled={loading || !query.trim()} className="px-6 py-3">
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
@@ -189,15 +341,15 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
       </form>
 
       <div className="flex justify-center">
-        <Select value={responseType} onValueChange={setResponseType}>
+        <Select value={responseType} onValueChange={(value) => setResponseType(value as ResponseType)}>
           <SelectTrigger className="w-48">
             <SelectValue placeholder="Choose explanation style" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="friendly">Kid-Friendly</SelectItem>
             <SelectItem value="simple">Simple</SelectItem>
+            <SelectItem value="friendly">Kids Friendly</SelectItem>
+            <SelectItem value="learner">New Learners</SelectItem>
             <SelectItem value="detailed">Detailed</SelectItem>
-            <SelectItem value="academic">Academic</SelectItem>
           </SelectContent>
         </Select>
       </div>

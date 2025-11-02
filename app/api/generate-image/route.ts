@@ -1,25 +1,29 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { generateWordImage } from "@/lib/getimg"
+import type { ResponseType } from "@/lib/promptai"
 
 export const dynamic = "force-dynamic"
 
 export async function POST(request: NextRequest) {
+  console.log("🖼️ Generate Image API called")
 
   try {
     const body = await request.json()
+    console.log("📦 Request body:", JSON.stringify(body, null, 2))
 
-    const { imagePrompt, prompt, word } = body
+    const { imagePrompt, prompt, word, responseType = "simple" } = body
 
-    // Handle both possible parameter names and convert object to string if needed
     let finalPrompt = imagePrompt || prompt
-    // If imagePrompt is an object, convert it to a string
-    if (finalPrompt && typeof finalPrompt === "object") {
 
-      // Extract the key action/mood as the main prompt
+    console.log("🔍 Raw prompt type:", typeof finalPrompt)
+    console.log("🔍 Raw prompt value:", finalPrompt)
+
+    if (finalPrompt && typeof finalPrompt === "object") {
+      console.log("🔄 Converting object prompt to string...")
+
       if (finalPrompt.keyActionsOrMood) {
         finalPrompt = finalPrompt.keyActionsOrMood
       } else {
-        // Fallback: create a string from the object properties
         const characters = Array.isArray(finalPrompt.charactersOrObjects)
           ? finalPrompt.charactersOrObjects.join(", ")
           : "children"
@@ -50,7 +54,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const imageUrl = await generateWordImage(finalPrompt.trim())
+    console.log(`🎨 Final prompt: "${finalPrompt.substring(0, 100)}..."`)
+    console.log(`🎨 Response type: ${responseType}`)
+    console.log("🎨 Generating image...")
+
+    const imageUrl = await generateWordImage(finalPrompt.trim(), responseType as ResponseType)
 
     if (imageUrl) {
       console.log("✅ Image generation successful")
