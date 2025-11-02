@@ -1,105 +1,188 @@
+import type { ResponseType } from "./promptai"
+
 const GETIMG_KEY = process.env.GETIMG_API_KEY
 const GETIMG_URL = "https://api.getimg.ai/v1/stable-diffusion-xl/text-to-image"
-const MODEL_ID = "real-cartoon-xl-v6"
 
-// Default negative prompts to avoid unwanted content
-const NEGATIVE_PROMPT = [
-  "dark", "scary", "violent", "inappropriate", "complex", "realistic", "adult content"
+const MODEL_CARTOON = process.env.GETIMG_MODEL_CARTOON || "real-cartoon-xl-v6"
+const MODEL_REAL = process.env.GETIMG_MODEL_REAL || "stable-diffusion-xl-v1-0"
+
+const NEGATIVE_COMMON = [
+  "violence",
+  "blood",
+  "gore",
+  "injury",
+  "weapon",
+  "nudity",
+  "adult content",
+  "brand logos",
+  "celebrities",
+  "political figures",
+  "religious symbols",
+  "text overlay",
+  "watermark",
+  "signature",
+  "low quality",
+  "blurry",
+  "deformed",
 ].join(", ")
 
-/**
- * Generate a colorful, child-friendly cartoon image from a detailed prompt via getimg.ai.
- */
-export async function generateWordImage(imagePrompt: string): Promise<string> {
+const NEGATIVE_FOR_KIDS = [NEGATIVE_COMMON, "dark", "scary", "horror", "realistic", "photorealistic", "cinematic"].join(
+  ", ",
+)
 
-  if (!GETIMG_KEY) {
-    console.error("❌ Available environment variables:", Object.keys(process.env).filter(key => key.includes('GETIMG')))
-    return placeholderURL(imagePrompt)
-  }
+const NEGATIVE_FOR_REAL = [
+  NEGATIVE_COMMON,
+  "cartoon",
+  "anime",
+  "clipart",
+  "cel shading",
+  "3d render",
+  "pixar style",
+  "illustration",
+].join(", ")
 
-  const payload = {
-    model: MODEL_ID,
-    prompt: imagePrompt,
-    negative_prompt: NEGATIVE_PROMPT,
-    width: 512,
-    height: 512,
-    steps: 25,
+const STYLE_KIDS_PREFIX =
+  "colorful child-safe cartoon illustration, soft rounded shapes, bright palette, friendly expressions; "
+
+const STYLE_REAL_PREFIX = "realistic photographic style, natural lighting, accurate proportions; "
+
+type GetImgPayload = {
+  model: string
+  prompt: string
+  negative_prompt: string
+  width: number
+  height: number
+  steps: number
+  guidance: number
+  response_format: "b64" | "url"
+  samples: number
+  seed?: number
+}
+
+function buildPayload(imagePrompt: string, responseType: ResponseType): GetImgPayload {
+  const isKids = responseType === "friendly"
+
+  const model = isKids ? MODEL_CARTOON : MODEL_REAL
+  const negative_prompt = isKids ? NEGATIVE_FOR_KIDS : NEGATIVE_FOR_REAL
+  const stylePrefix = isKids ? STYLE_KIDS_PREFIX : STYLE_REAL_PREFIX
+
+  const prompt = `${stylePrefix}${imagePrompt}`
+
+  return {
+    model,
+    prompt,
+    negative_prompt,
+    width: 640,
+    height: 640,
+    steps: 28,
     guidance: 7.5,
     response_format: "b64",
     samples: 1,
   }
+}
 
-  try {
-    const response = await fetch(GETIMG_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${GETIMG_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    })
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error("❌ GetImg.ai API Error:", response.status, errorText)
-      
-      // Check for specific error types
-      if (response.status === 401) {
-        console.error("❌ AUTHENTICATION ERROR - Check your GetImg API key")
-      } else if (response.status === 429) {
-        console.error("❌ RATE LIMIT ERROR - Too many requests")
-      } else if (response.status === 400) {
-        console.error("❌ BAD REQUEST ERROR - Check your payload")
-      }
-      return placeholderURL(imagePrompt)
-    }
-
-    const data = await response.json()
-    // Support all possible GetImg response formats
-    let imageUrl = ""
-
-    if (data.url) {
-      imageUrl = data.url
-    } else if (data.image) {
-      imageUrl = data.image.startsWith("data:") ? data.image : `data:image/png;base64,${data.image}`
-    } else if (data.images && Array.isArray(data.images) && data.images.length > 0) {
-      const firstImage = data.images[0]
-      if (typeof firstImage === "string") {
-        imageUrl = firstImage.startsWith("data:") ? firstImage : `data:image/png;base64,${firstImage}`
-      } else if (firstImage.url) {
-        imageUrl = firstImage.url
-      }
-    }
-
-    if (!imageUrl) {
-      console.error("❌ Full response:", JSON.stringify(data, null, 2))
-      return placeholderURL(imagePrompt)
-    }
-
-    console.log("✅ Image generated successfully with GetImg.ai")
-
-    return imageUrl
-  } catch (error) {
-    console.error("❌ GetImg.ai Inference error:", error)
-    
-    if (error instanceof Error) {
-      console.error("❌ Error name:", error.name)
-      console.error("❌ Error message:", error.message)
-      console.error("❌ Error stack:", error.stack)
-    }
-    
+/**
+ * Generate an image from getimg.ai.
+ * - `responseType` controls style: kids cartoon vs realistic.
+ * - `imagePrompt` should describe the scene clearly.
+ */
+export async function generateWordImage(imagePrompt: string, responseType: ResponseType = "simple"): Promise<string> {
+  if (!GETIMG_KEY) {
+    console.error("❌ GETIMG_API_KEY missing; returning placeholder.")
     return placeholderURL(imagePrompt)
   }
+
+  const payload = buildPayload(imagePrompt, responseType)
+
+  const tries = 2
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    try {
+      const res = await fetch(GETIMG_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GETIMG_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      })
+
+      if (!res.ok) {
+        const text = await safeText(res)
+        console.error(`❌ getimg.ai error [${res.status}] attempt ${attempt}/${tries}:`, text)
+
+        if (res.status === 401) console.error("🔐 AUTH ERROR: Check GETIMG_API_KEY")
+        if (res.status === 400) console.error("🧾 BAD REQUEST: Verify payload/model availability")
+        if (res.status === 429) console.error("⏳ RATE LIMIT: Slow down requests or upgrade plan")
+
+        // Retry only on 429/5xx; otherwise break
+        if (res.status === 429 || (res.status >= 500 && attempt < tries)) {
+          await delay(600)
+          continue
+        }
+        return placeholderURL(imagePrompt)
+      }
+
+      const data = await res.json()
+      const url = extractImageUrl(data)
+      if (!url) {
+        console.error("⚠️ Unexpected getimg.ai response shape:", JSON.stringify(data, null, 2))
+        return placeholderURL(imagePrompt)
+      }
+
+      console.log("✅ Image generated with getimg.ai:", payload.model)
+      return url
+    } catch (err) {
+      console.error(`💥 Network/parse error attempt ${attempt}/${tries}:`, err)
+      if (attempt < tries) {
+        await delay(400)
+        continue
+      }
+      return placeholderURL(imagePrompt)
+    }
+  }
+
+  return placeholderURL(imagePrompt)
+}
+
+function extractImageUrl(data: any): string | null {
+  if (!data) return null
+
+  if (typeof data.url === "string" && data.url) return data.url
+
+  if (typeof data.image === "string" && data.image) {
+    return data.image.startsWith("data:") ? data.image : `data:image/png;base64,${data.image}`
+  }
+
+  if (Array.isArray(data.images) && data.images.length > 0) {
+    const first = data.images[0]
+    if (typeof first === "string") {
+      return first.startsWith("data:") ? first : `data:image/png;base64,${first}`
+    }
+    if (first && typeof first.url === "string") return first.url
+  }
+  return null
 }
 
 function placeholderURL(text: string) {
-  const url = `/placeholder.svg?height=512&width=512&text=${encodeURIComponent(text.substring(0, 50))}`
+  const url = `/placeholder.svg?height=640&width=640&text=${encodeURIComponent(text.slice(0, 50))}`
   console.log("🔄 Using placeholder URL:", url)
   return url
 }
 
 export function isGetImgConfigured(): boolean {
   const configured = !!GETIMG_KEY
-  console.log(`🔍 isGetImgConfigured check: ${configured}`)
+  console.log(`🔍 isGetImgConfigured: ${configured}`)
   return configured
+}
+
+async function safeText(res: Response): Promise<string> {
+  try {
+    return await res.text()
+  } catch {
+    return "<no-body>"
+  }
+}
+
+function delay(ms: number) {
+  return new Promise((r) => setTimeout(r, ms))
 }
