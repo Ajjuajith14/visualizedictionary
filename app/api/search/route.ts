@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validation 5: Check for special characters (only allow letters, hyphens, and apostrophes)
-    const validWordPattern = /^[a-zA-Z'-]+$/
+    const validWordPattern = /^[\p{L}'-]+$/u;
     if (!validWordPattern.test(word)) {
       console.error("❌ Word contains invalid characters")
       return NextResponse.json(

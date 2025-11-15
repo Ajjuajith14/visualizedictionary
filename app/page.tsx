@@ -232,30 +232,36 @@ export default function HomePage() {
           isLoaded ? "animate-fade-in" : "opacity-0"
         }`}
       >
-        <div className="container mx-auto px-4 py-16">
-          <div className="text-center space-y-8 max-w-6xl mx-auto">
+        <div className="container mx-auto px-4 md:py-16 py-6">
+          <div className="text-center space-y-6 md:space-y-8 max-w-6xl mx-auto">
             {/* Hero Content */}
-            <div className="space-y-6">
-              <div className="flex justify-center items-center gap-4">
-                <div className="text-6xl animate-pulse-slow">📚</div>
-                <div className="text-6xl animate-bounce-gentle">🤖</div>
-                <div className="text-6xl animate-pulse-slow">🎨</div>
+            <div className="space-y-4 md:space-y-6">
+              <div className="flex justify-center items-center gap-3 sm:gap-4">
+                <div className="text-4xl sm:text-5xl md:text-6xl animate-pulse-slow">
+                  📚
+                </div>
+                <div className="text-4xl sm:text-5xl md:text-6xl animate-bounce-gentle">
+                  🤖
+                </div>
+                <div className="text-4xl sm:text-5xl md:text-6xl animate-pulse-slow">
+                  🎨
+                </div>
               </div>
 
-              <h1 className="text-4xl md:text-6xl font-bold font-playful leading-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold font-playful leading-snug md:leading-tight">
                 Learn Words with{" "}
                 <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
                   AI Magic
                 </span>
               </h1>
 
-              <p className="text-xl md:text-2xl text-gray-600 font-playful max-w-4xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg md:text-2xl text-gray-600 font-playful max-w-4xl mx-auto leading-relaxed">
                 🌟 Turn every word into a visual adventure! Our AI creates
                 beautiful visuales and detailed explanations that make learning
-                fun and comprehensive for children.
+                fun and comprehensive.
               </p>
 
-              <div className="flex justify-center items-center gap-6 text-sm text-gray-500 font-playful">
+              <div className="flex flex-wrap justify-center items-center gap-3 md:gap-6 text-xs sm:text-sm text-gray-500 font-playful">
                 <div className="flex items-center gap-1">
                   <GraduationCap className="w-4 h-4 text-blue-500" />
                   <span>Expert-Verified Content</span>

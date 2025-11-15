@@ -1,31 +1,47 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useEffect, useRef, useCallback } from "react"
-import { Search, Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
-import { toast } from "sonner"
-import Fuse from "fuse.js"
-import { getResponseTypeLabel, type ResponseType } from "@/lib/promptai"
+import type React from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Search, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { toast } from "sonner";
+import Fuse from "fuse.js";
+import { getResponseTypeLabel, type ResponseType } from "@/lib/promptai";
 
 interface SearchBarProps {
-  onSearch: (query: string, responseType?: string) => Promise<void>
-  loading?: boolean
+  onSearch: (query: string, responseType?: string) => Promise<void>;
+  loading?: boolean;
 }
 
-let fuseInstance: Fuse<string> | null = null
-let wordsLoaded = false
+let fuseInstance: Fuse<string> | null = null;
+let wordsLoaded = false;
 
 async function loadWordList(): Promise<Fuse<string>> {
-  if (fuseInstance) return fuseInstance
+  if (fuseInstance) return fuseInstance;
 
   try {
-    const { default: words } = await import("an-array-of-english-words")
-    const wordList = Array.isArray(words) ? words : []
+    const { default: words } = await import("an-array-of-english-words");
+    const wordList = Array.isArray(words) ? words : [];
 
     fuseInstance = new Fuse(wordList, {
       threshold: 0.3,
@@ -33,79 +49,97 @@ async function loadWordList(): Promise<Fuse<string>> {
       minMatchCharLength: 2,
       keys: [""],
       includeScore: true,
-    })
+    });
 
-    wordsLoaded = true
-    return fuseInstance
+    wordsLoaded = true;
+    return fuseInstance;
   } catch (error) {
-    console.error("[v0] Failed to load word list:", error)
-    throw error
+    console.error("[v0] Failed to load word list:", error);
+    throw error;
   }
 }
 
+// quick sample words
+const quickWords: {
+  word: string;
+  language: "EN" | "HI" | "ES";
+  responseType: ResponseType;
+}[] = [
+  { word: "serenity", language: "EN", responseType: "detailed" },
+  { word: "wanderlust", language: "EN", responseType: "friendly" },
+  { word: "nostalgia", language: "EN", responseType: "learner" },
+
+  { word: "खुशबू", language: "HI", responseType: "friendly" }, // fragrance
+  { word: "साहस", language: "HI", responseType: "simple" }, // courage
+
+  { word: "corazón", language: "ES", responseType: "detailed" }, // heart
+];
+
 export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
-  const [query, setQuery] = useState("")
-  const [responseType, setResponseType] = useState<ResponseType>("simple")
-  const [suggestions, setSuggestions] = useState<string[]>([])
-  const [isOpen, setIsOpen] = useState(false)
-  const [selectedIndex, setSelectedIndex] = useState(-1)
-  const [fuse, setFuse] = useState<Fuse<string> | null>(null)
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState("");
+  const [responseType, setResponseType] = useState<ResponseType>("simple");
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [fuse, setFuse] = useState<Fuse<string> | null>(null);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     loadWordList()
       .then(setFuse)
       .catch(() => {
-        console.error("[v0] Autocomplete unavailable")
-      })
-  }, [])
+        console.error("[v0] Autocomplete unavailable");
+      });
+  }, []);
 
   const searchSuggestions = useCallback(
     (searchQuery: string) => {
       if (!fuse || !searchQuery || searchQuery.length < 2) {
-        setSuggestions([])
-        setIsOpen(false)
-        return
+        setSuggestions([]);
+        setIsOpen(false);
+        return;
       }
 
       if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current)
+        clearTimeout(debounceTimerRef.current);
       }
 
       debounceTimerRef.current = setTimeout(() => {
-        const trimmedQuery = searchQuery.trim().toLowerCase()
-        const fuzzyResults = fuse.search(trimmedQuery, { limit: 20 })
+        const trimmedQuery = searchQuery.trim().toLowerCase();
+        const fuzzyResults = fuse.search(trimmedQuery, { limit: 20 });
 
-        const prefixMatches: string[] = []
-        const otherMatches: string[] = []
+        const prefixMatches: string[] = [];
+        const otherMatches: string[] = [];
 
         fuzzyResults.forEach((result) => {
-          const word = result.item
+          const word = result.item;
           if (word.toLowerCase().startsWith(trimmedQuery)) {
-            prefixMatches.push(word)
+            prefixMatches.push(word);
           } else {
-            otherMatches.push(word)
+            otherMatches.push(word);
           }
-        })
+        });
 
-        const combined = [...prefixMatches, ...otherMatches].slice(0, 8)
+        const combined = [...prefixMatches, ...otherMatches].slice(0, 8);
 
-        setSuggestions(combined)
-        setIsOpen(combined.length > 0)
-        setSelectedIndex(-1)
-      }, 150)
+        setSuggestions(combined);
+        setIsOpen(combined.length > 0);
+        setSelectedIndex(-1);
+      }, 150);
     },
-    [fuse],
-  )
+    [fuse]
+  );
 
-  const validateWord = (word: string): { isValid: boolean; error?: string; description?: string } => {
+  const validateWord = (
+    word: string
+  ): { isValid: boolean; error?: string; description?: string } => {
     if (!word || typeof word !== "string") {
       return {
         isValid: false,
         error: "Please Enter a Word!",
         description: "Type a word to learn about",
-      }
+      };
     }
 
     if (word.includes(" ") || word.trim() !== word) {
@@ -113,7 +147,7 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
         isValid: false,
         error: "No Spaces Allowed!",
         description: "Please enter a single word without spaces",
-      }
+      };
     }
 
     if (word.length > 30) {
@@ -121,7 +155,7 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
         isValid: false,
         error: "Word Too Long!",
         description: `Please enter a word with less than 30 characters (current: ${word.length})`,
-      }
+      };
     }
 
     if (word.length < 1) {
@@ -129,156 +163,200 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
         isValid: false,
         error: "Please Enter a Word!",
         description: "Type a word to learn about",
-      }
+      };
     }
 
-    const validWordPattern = /^[a-zA-Z'-]+$/
+    const validWordPattern = /^[\p{L}'-]+$/u;
     if (!validWordPattern.test(word)) {
       return {
         isValid: false,
         error: "Invalid Characters!",
-        description: "Only letters, hyphens (-), and apostrophes (') are allowed",
-      }
+        description:
+          "Only letters, hyphens (-), and apostrophes (') are allowed",
+      };
     }
 
-    const repeatedCharPattern = /(.)\1{4,}/
+    const repeatedCharPattern = /(.)\1{4,}/;
     if (repeatedCharPattern.test(word)) {
       return {
         isValid: false,
         error: "Not a Real Word!",
-        description: "Please enter a real word without too many repeated characters",
-      }
+        description:
+          "Please enter a real word without too many repeated characters",
+      };
     }
 
-    const commonNonWords = ["asdf", "qwerty", "zxcv", "hjkl", "test", "abc", "xyz", "aaa", "bbb", "ccc"]
+    const commonNonWords = [
+      "asdf",
+      "qwerty",
+      "zxcv",
+      "hjkl",
+      "test",
+      "abc",
+      "xyz",
+      "aaa",
+      "bbb",
+      "ccc",
+    ];
     if (commonNonWords.includes(word.toLowerCase())) {
       return {
         isValid: false,
         error: "Please Enter a Real Word!",
         description: "Try searching for a common English word",
-      }
+      };
     }
 
-    return { isValid: true }
-  }
+    return { isValid: true };
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    if (loading) return
+    if (loading) return;
 
-    const trimmedQuery = query.trim()
-    const validation = validateWord(trimmedQuery)
+    const trimmedQuery = query.trim();
+    const validation = validateWord(trimmedQuery);
 
     if (!validation.isValid) {
       toast.error(validation.error!, {
         description: validation.description,
         duration: 4000,
-      })
+      });
 
-      const inputElement = document.querySelector('input[type="text"]') as HTMLInputElement
+      const inputElement = document.querySelector(
+        'input[type="text"]'
+      ) as HTMLInputElement;
       if (inputElement) {
-        inputElement.style.borderColor = "#ef4444"
-        inputElement.style.boxShadow = "0 0 0 3px rgba(239, 68, 68, 0.1)"
+        inputElement.style.borderColor = "#ef4444";
+        inputElement.style.boxShadow = "0 0 0 3px rgba(239, 68, 68, 0.1)";
         setTimeout(() => {
-          inputElement.style.borderColor = ""
-          inputElement.style.boxShadow = ""
-        }, 2000)
+          inputElement.style.borderColor = "";
+          inputElement.style.boxShadow = "";
+        }, 2000);
       }
 
-      return
+      return;
     }
 
-    setIsOpen(false)
-    setSuggestions([])
+    setIsOpen(false);
+    setSuggestions([]);
 
     try {
-      await onSearch(trimmedQuery, responseType)
+      await onSearch(trimmedQuery, responseType);
     } catch (error) {
-      console.error("Search error:", error)
+      console.error("Search error:", error);
       toast.error("Search Failed!", {
         description: "Something went wrong. Please try again.",
         duration: 4000,
-      })
+      });
     }
-  }
+  };
 
   const selectSuggestion = useCallback(
     (word: string) => {
-      setQuery(word)
-      setIsOpen(false)
-      setSuggestions([])
-      setSelectedIndex(-1)
+      setQuery(word);
+      setIsOpen(false);
+      setSuggestions([]);
+      setSelectedIndex(-1);
 
-      const validation = validateWord(word)
+      const validation = validateWord(word);
       if (validation.isValid) {
-        onSearch(word, responseType)
+        onSearch(word, responseType);
       }
     },
-    [onSearch, responseType],
-  )
+    [onSearch, responseType]
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen || suggestions.length === 0) {
       if (e.key === "Enter" && !loading) {
-        handleSubmit(e)
+        handleSubmit(e);
       }
-      return
+      return;
     }
 
     switch (e.key) {
       case "ArrowDown":
-        e.preventDefault()
-        setSelectedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : prev))
-        break
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          prev < suggestions.length - 1 ? prev + 1 : prev
+        );
+        break;
       case "ArrowUp":
-        e.preventDefault()
-        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1))
-        break
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+        break;
       case "Enter":
-        e.preventDefault()
+        e.preventDefault();
         if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
-          selectSuggestion(suggestions[selectedIndex])
+          selectSuggestion(suggestions[selectedIndex]);
         } else {
-          handleSubmit(e)
+          handleSubmit(e);
         }
-        break
+        break;
       case "Escape":
-        e.preventDefault()
-        setIsOpen(false)
-        setSuggestions([])
-        setSelectedIndex(-1)
-        break
+        e.preventDefault();
+        setIsOpen(false);
+        setSuggestions([]);
+        setSelectedIndex(-1);
+        break;
     }
-  }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setQuery(value)
-    searchSuggestions(value)
+    const value = e.target.value;
+    setQuery(value);
+    searchSuggestions(value);
 
     if (value.length > 25) {
       toast.warning("Getting close to character limit!", {
         description: `${30 - value.length} characters remaining`,
         duration: 2000,
-      })
+      });
     }
 
     if (value.includes(" ")) {
       toast.error("No Spaces Allowed!", {
         description: "Please enter a single word without spaces",
         duration: 3000,
-      })
+      });
     }
 
-    const validWordPattern = /^[a-zA-Z'-]*$/
+    const validWordPattern = /^[a-zA-Z'-]*$/;
     if (value && !validWordPattern.test(value)) {
       toast.error("Invalid Characters!", {
-        description: "Only letters, hyphens (-), and apostrophes (') are allowed",
+        description:
+          "Only letters, hyphens (-), and apostrophes (') are allowed",
         duration: 3000,
-      })
+      });
     }
-  }
+  };
+
+  const handleQuickWordClick = async (item: (typeof quickWords)[number]) => {
+    if (loading) return;
+
+    setQuery(item.word);
+    setResponseType(item.responseType);
+
+    const validation = validateWord(item.word);
+    if (!validation.isValid) {
+      toast.error(validation.error!, {
+        description: validation.description,
+        duration: 3000,
+      });
+      return;
+    }
+
+    try {
+      await onSearch(item.word, item.responseType);
+    } catch (error) {
+      console.error("Quick search error:", error);
+      toast.error("Search Failed!", {
+        description: "Something went wrong. Please try again.",
+        duration: 4000,
+      });
+    }
+  };
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-4">
@@ -295,7 +373,8 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  className="text-lg py-3 px-4 pr-24 transition-all duration-200"
+                  // ⬇️ bumped sizes to match bigger font
+                  className="text-lg sm:text-xl lg:text-2xl py-3.5 sm:py-4 lg:py-5 px-4 sm:px-5 pr-28 transition-all duration-200"
                   maxLength={35}
                   autoComplete="off"
                   role="combobox"
@@ -304,7 +383,7 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
                   aria-controls="autocomplete-list"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 border border-blue-200">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs lg:text-sm font-medium bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 border border-blue-200">
                     {getResponseTypeLabel(responseType)}
                   </span>
                 </div>
@@ -324,7 +403,9 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
                         key={word}
                         value={word}
                         onSelect={() => selectSuggestion(word)}
-                        className={`cursor-pointer ${index === selectedIndex ? "bg-accent" : ""}`}
+                        className={`cursor-pointer ${
+                          index === selectedIndex ? "bg-accent" : ""
+                        }`}
                       >
                         {word}
                       </CommandItem>
@@ -335,14 +416,28 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
             </PopoverContent>
           </Popover>
         </div>
-        <Button type="submit" disabled={loading || !query.trim()} className="px-6 py-3">
-          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
+
+        <Button
+          type="submit"
+          disabled={loading || !query.trim()}
+          // ⬇️ bigger button to match input height
+          className="px-6 py-3.5 sm:px-7 sm:py-4 lg:px-8 lg:py-5"
+        >
+          {loading ? (
+            // ⬇️ bigger icon sizes
+            <Loader2 className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 animate-spin" />
+          ) : (
+            <Search className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8" />
+          )}
         </Button>
       </form>
 
       <div className="flex justify-center">
-        <Select value={responseType} onValueChange={(value) => setResponseType(value as ResponseType)}>
-          <SelectTrigger className="w-48">
+        <Select
+          value={responseType}
+          onValueChange={(value) => setResponseType(value as ResponseType)}
+        >
+          <SelectTrigger className="w-40 sm:w-48 lg:w-56">
             <SelectValue placeholder="Choose explanation style" />
           </SelectTrigger>
           <SelectContent>
@@ -353,6 +448,39 @@ export function SearchBar({ onSearch, loading = false }: SearchBarProps) {
           </SelectContent>
         </Select>
       </div>
+
+      <div className="space-y-2">
+        <p className="text-center text-xs sm:text-sm lg:text-base text-muted-foreground">
+          Or try one of these words to see how Visual Dictionary works:
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {quickWords.map((item) => (
+            <Button
+              key={`${item.word}-${item.language}-${item.responseType}`}
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => handleQuickWordClick(item)}
+              // ⬇️ 2 per row on mobile, bigger text on larger screens
+              className="flex items-center gap-2 rounded-full px-3 py-1 text-xs sm:text-sm lg:text-base w-[48%] sm:w-auto justify-center"
+            >
+              <span className="font-medium capitalize truncate">
+                {item.word}
+              </span>
+
+              {/* ⬇️ HIDE type pill on mobile, show from sm+ */}
+              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] lg:text-xs font-medium bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 border border-blue-200">
+                {getResponseTypeLabel(item.responseType)}
+              </span>
+
+              <span className="text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-wide text-muted-foreground border border-border rounded px-1.5">
+                {item.language}
+              </span>
+            </Button>
+          ))}
+        </div>
+      </div>
     </div>
-  )
+  );
 }

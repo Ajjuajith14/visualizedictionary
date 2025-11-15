@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "target": "ES2020", // ⬅️ add this line (ES2015/ES6 or above is fine)
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,

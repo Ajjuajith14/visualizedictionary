@@ -123,8 +123,53 @@ export function WordResult({
 
         <div className="p-3 sm:p-6 md:p-12 space-y-6 sm:space-y-8">
           <div className="grid md:grid-cols-2 gap-6 sm:gap-10 items-start">
-            {/* Image Section */}
-            <div className="space-y-4 sm:space-y-6 md:m-8">
+            {/* Content Section – FIRST on mobile, SECOND on desktop */}
+            <div className="order-1 md:order-2 space-y-4 sm:space-y-6">
+              {/* Simple Explanation */}
+              {result.simpleExplanation && (
+                <div className="bg-green-50 rounded-2xl p-4 sm:p-6 border-2 border-green-200">
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-green-700 mb-2 sm:mb-3 flex items-center gap-2">
+                    <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5" />
+                    Simple Explanation
+                  </h3>
+                  <p className="text-base sm:text-lg md:text-xl text-green-800 leading-relaxed">
+                    {result.simpleExplanation}
+                  </p>
+                </div>
+              )}
+
+              {/* Core Definition */}
+              <div className="bg-blue-50 rounded-2xl p-4 sm:p-6 border-2 border-blue-200">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-blue-700 mb-2 sm:mb-3 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
+                  Definition
+                </h3>
+                <p className="text-base sm:text-lg md:text-xl text-blue-800 leading-relaxed mb-2 sm:mb-3">
+                  {result.definition}
+                </p>
+                {result.trueMeaningNote && (
+                  <p className="text-sm text-blue-600 italic">
+                    {result.trueMeaningNote}
+                  </p>
+                )}
+              </div>
+
+              {/* Real World Scenario */}
+              {result.realWorldScenario && (
+                <div className="bg-purple-50 rounded-2xl p-4 sm:p-6 border-2 border-purple-200">
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-purple-700 mb-2 sm:mb-3 flex items-center gap-2">
+                    <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
+                    Real World Example
+                  </h3>
+                  <p className="text-base sm:text-lg md:text-xl text-purple-800 leading-relaxed">
+                    {result.realWorldScenario}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Image Section – SECOND on mobile, FIRST on desktop */}
+            <div className="order-2 md:order-1 space-y-4 sm:space-y-6 md:m-8">
               <div className="relative rounded-2xl overflow-hidden shadow-lg border-4 border-yellow-200 min-h-[300px] sm:min-h-[400px]">
                 {showImageLoading && (
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -162,7 +207,6 @@ export function WordResult({
                 )}
               </div>
 
-              {/* Image Status Indicator */}
               {showImageLoading && (
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-50 rounded-full border border-blue-200">
@@ -182,51 +226,6 @@ export function WordResult({
                       Visual ready!
                     </span>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* Content Section */}
-            <div className="space-y-4 sm:space-y-6">
-              {/* Core Definition */}
-              <div className="bg-blue-50 rounded-2xl p-4 sm:p-6 border-2 border-blue-200">
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-blue-700 mb-2 sm:mb-3 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
-                  Definition
-                </h3>
-                <p className="text-base sm:text-lg md:text-xl text-blue-800 leading-relaxed mb-2 sm:mb-3">
-                  {result.definition}
-                </p>
-                {result.trueMeaningNote && (
-                  <p className="text-sm text-blue-600 italic">
-                    {result.trueMeaningNote}
-                  </p>
-                )}
-              </div>
-
-              {/* Simple Explanation */}
-              {result.simpleExplanation && (
-                <div className="bg-green-50 rounded-2xl p-4 sm:p-6 border-2 border-green-200">
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-green-700 mb-2 sm:mb-3 flex items-center gap-2">
-                    <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5" />
-                    Simple Explanation
-                  </h3>
-                  <p className="text-base sm:text-lg md:text-xl text-green-800 leading-relaxed">
-                    {result.simpleExplanation}
-                  </p>
-                </div>
-              )}
-
-              {/* Real World Scenario */}
-              {result.realWorldScenario && (
-                <div className="bg-purple-50 rounded-2xl p-4 sm:p-6 border-2 border-purple-200">
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-purple-700 mb-2 sm:mb-3 flex items-center gap-2">
-                    <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
-                    Real World Example
-                  </h3>
-                  <p className="text-base sm:text-lg md:text-xl text-purple-800 leading-relaxed">
-                    {result.realWorldScenario}
-                  </p>
                 </div>
               )}
             </div>

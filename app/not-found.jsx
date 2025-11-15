@@ -21,8 +21,8 @@ export default function NotFound() {
 
         {/* Cute Cat Image */}
         <div className="relative">
-          <div className="animate-float rounded-full">
-            <img src="/cutecat.jpg" alt="Cute confused cat" className="w-80 h-80 mx-auto drop-shadow-2xl rounded-md" />
+          <div className="animate-float rounded-lg">
+            <img src="/cutecat.jpg" alt="Cute confused cat" className="w-80 h-80 mx-auto drop-shadow-2xl rounded-3xl" />
           </div>
           {/* Floating elements around the cat */}
           <div className="absolute -top-4 -left-4 animate-bounce delay-100">
@@ -51,16 +51,6 @@ export default function NotFound() {
             </Link>
           </Button>
 
-          <Button
-            asChild
-            variant="outline"
-            className="font-playful text-lg px-8 py-3 rounded-2xl border-2 border-purple-300 hover:bg-purple-50 transform hover:scale-105 transition-all duration-300 bg-transparent"
-          >
-            <Link href="javascript:history.back()" className="flex items-center gap-2">
-              <ArrowLeft className="w-5 h-5" />
-              Go Back
-            </Link>
-          </Button>
         </div>
 
         {/* Fun message */}
