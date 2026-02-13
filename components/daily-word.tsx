@@ -12,7 +12,7 @@ const dailyWords = [
   { word: "Imagination", emoji: "🌈", hint: "Creating pictures in your mind" },
   { word: "Kindness", emoji: "💝", hint: "Being nice and caring to others" },
   { word: "Wonder", emoji: "✨", hint: "Feeling amazed by something beautiful" },
-  { word: "Courage", emoji: "🦁", hint: "Being brave when things are scary" },
+  // { word: "Courage", emoji: "🦁", hint: "Being brave when things are scary" },
 ]
 
 export function DailyWord() {
