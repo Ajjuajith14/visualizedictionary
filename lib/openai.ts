@@ -74,7 +74,7 @@ export async function generateWordDefinition(
       .replace(/^`+|`+$/g, "")
       .trim()
 
-    console.log("🧹 Cleaned response:", cleaned.substring(0, 200) + "...")
+    // console.log("🧹 Cleaned response:", cleaned.substring(0, 200) + "...")
 
     const parsed = JSON.parse(cleaned)
 
