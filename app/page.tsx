@@ -208,17 +208,17 @@ export default function HomePage() {
   const showConfigError = authError && authError.includes("Supabase");
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
       <Navbar />
 
       {showConfigError && (
-        <div className="bg-yellow-50 border-b border-yellow-200 px-4 py-3">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5">
           <div className="container mx-auto">
-            <div className="flex items-center gap-2 text-yellow-800">
-              <AlertCircle className="w-4 h-4" />
-              <span className="text-sm font-medium">
+            <div className="flex items-center gap-2 text-amber-900 text-sm">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span className="font-medium">
                 Database not configured - some features may be limited.{" "}
-                <Link href="/debug" className="underline hover:no-underline">
+                <Link href="/debug" className="underline hover:no-underline font-semibold">
                   Check configuration
                 </Link>
               </span>
@@ -232,52 +232,54 @@ export default function HomePage() {
           isLoaded ? "animate-fade-in" : "opacity-0"
         }`}
       >
-        <div className="container mx-auto px-4 md:py-16 py-6">
-          <div className="text-center space-y-6 md:space-y-8 max-w-6xl mx-auto">
+        <div className="container mx-auto px-4 py-12 md:py-20">
+          <div className="text-center space-y-8 md:space-y-10 max-w-5xl mx-auto">
             {/* Hero Content */}
-            <div className="space-y-4 md:space-y-6">
-              <div className="flex justify-center items-center gap-3 sm:gap-4">
-                <div className="text-4xl sm:text-5xl md:text-6xl animate-pulse-slow">
+            <div className="space-y-6 md:space-y-8">
+              <div className="flex justify-center items-center gap-4 sm:gap-5 md:gap-6">
+                <div className="text-5xl sm:text-6xl md:text-7xl animate-pulse-slow">
                   📚
                 </div>
-                <div className="text-4xl sm:text-5xl md:text-6xl animate-bounce-gentle">
+                <div className="text-5xl sm:text-6xl md:text-7xl animate-bounce-gentle">
                   🤖
                 </div>
-                <div className="text-4xl sm:text-5xl md:text-6xl animate-pulse-slow">
+                <div className="text-5xl sm:text-6xl md:text-7xl animate-pulse-slow">
                   🎨
                 </div>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold font-playful leading-snug md:leading-tight">
-                Learn Words with{" "}
-                <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                  AI Magic
-                </span>
-              </h1>
+              <div className="space-y-4 md:space-y-6">
+                <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold leading-tight tracking-tight">
+                  Learn Words with{" "}
+                  <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    AI Magic
+                  </span>
+                </h1>
 
-              <p className="text-base sm:text-lg md:text-2xl text-gray-600 font-playful max-w-4xl mx-auto leading-relaxed">
-                🌟 Turn every word into a visual adventure! Our AI creates
-                beautiful visuales and detailed explanations that make learning
-                fun and comprehensive.
-              </p>
+                <p className="text-lg sm:text-xl md:text-2xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                  Turn every word into a visual adventure. Our AI creates beautiful visuals and detailed explanations that make learning fun and comprehensive.
+                </p>
+              </div>
 
-              <div className="flex flex-wrap justify-center items-center gap-3 md:gap-6 text-xs sm:text-sm text-gray-500 font-playful">
-                <div className="flex items-center gap-1">
-                  <GraduationCap className="w-4 h-4 text-blue-500" />
-                  <span>Expert-Verified Content</span>
+              <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 md:gap-8 text-sm text-slate-600 pt-2">
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <GraduationCap className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                  <span className="font-medium">Expert-Verified</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Award className="w-4 h-4 text-green-500" />
-                  <span>Dictionary-Accurate</span>
+                <div className="hidden sm:flex items-center text-slate-300">•</div>
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <Award className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                  <span className="font-medium">Dictionary-Accurate</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Heart className="w-4 h-4 text-red-500" />
-                  <span>Child-Friendly Learning</span>
+                <div className="hidden sm:flex items-center text-slate-300">•</div>
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <Heart className="w-5 h-5 text-red-500 flex-shrink-0" />
+                  <span className="font-medium">Child-Friendly</span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-6 max-w-4xl mx-auto">
+            <div className="space-y-6 max-w-2xl mx-auto pt-4">
               <SearchBar onSearch={handleSearch} loading={loading} />
               <div className="flex justify-center">
                 <TrialCounter />
@@ -285,7 +287,7 @@ export default function HomePage() {
             </div>
 
             {(loading || searchResult) && (
-              <div className="mt-12">
+              <div className="pt-8">
                 <WordResult
                   result={searchResult}
                   loading={loading}
@@ -294,64 +296,72 @@ export default function HomePage() {
               </div>
             )}
 
-            <div className="mt-12 flex justify-center">
-              <DailyWord />
-            </div>
+            {!loading && !searchResult && (
+              <div className="pt-4">
+                <DailyWord />
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Enhanced Feature Cards Section */}
-        <section className="py-16 bg-white/50">
+        {/* Feature Cards Section */}
+        <section className="py-20 bg-white/40 border-y border-slate-200/50">
           <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl font-bold font-playful text-gray-800 mb-4">
-                  Why Choose Visualize Dictionary? 🚀
+            <div className="max-w-5xl mx-auto">
+              <div className="text-center space-y-3 mb-14">
+                <h2 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
+                  Why Choose Visualize Dictionary?
                 </h2>
-                <p className="text-lg text-gray-600 font-playful">
+                <p className="text-lg text-slate-600 max-w-2xl mx-auto">
                   Advanced AI technology meets expert educational content
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-8">
-                <Card className="shadow-xl rounded-3xl border-2 border-blue-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer">
-                  <CardHeader className="text-center p-8">
-                    <Brain className="w-12 h-12 mx-auto mb-4 text-blue-500" />
-                    <CardTitle className="text-xl font-playful text-blue-700">
+              <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+                <Card className="border border-slate-200/80 bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-2xl hover:shadow-lg hover:border-blue-300 transition-all duration-300 group">
+                  <CardHeader className="text-center p-8 space-y-5">
+                    <div className="flex justify-center">
+                      <div className="p-3 bg-blue-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                        <Brain className="w-7 h-7 text-blue-600" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl text-slate-900">
                       Smart AI Brain
                     </CardTitle>
-                    <CardDescription className="font-playful text-blue-600">
-                      Our AI creates comprehensive learning cards with
-                      pronunciations, definitions, examples, and real-world
-                      scenarios - just like having a personal tutor!
+                    <CardDescription className="text-base text-slate-600 leading-relaxed">
+                      Our AI creates comprehensive learning cards with pronunciations, definitions, examples, and real-world scenarios
                     </CardDescription>
                   </CardHeader>
                 </Card>
 
-                <Card className="shadow-xl rounded-3xl border-2 border-purple-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer">
-                  <CardHeader className="text-center p-8">
-                    <Palette className="w-12 h-12 mx-auto mb-4 text-purple-500" />
-                    <CardTitle className="text-xl font-playful text-purple-700">
+                <Card className="border border-slate-200/80 bg-gradient-to-br from-purple-50 to-purple-50/50 rounded-2xl hover:shadow-lg hover:border-purple-300 transition-all duration-300 group">
+                  <CardHeader className="text-center p-8 space-y-5">
+                    <div className="flex justify-center">
+                      <div className="p-3 bg-purple-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                        <Palette className="w-7 h-7 text-purple-600" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl text-slate-900">
                       Beautiful Illustrations
                     </CardTitle>
-                    <CardDescription className="font-playful text-purple-600">
-                      Every word comes with a custom-generated, colorful cartoon
-                      illustration that helps visualize and remember the meaning
-                      better!
+                    <CardDescription className="text-base text-slate-600 leading-relaxed">
+                      Custom-generated, colorful illustrations that help visualize and remember word meanings better
                     </CardDescription>
                   </CardHeader>
                 </Card>
 
-                <Card className="shadow-xl rounded-3xl border-2 border-pink-200 hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer">
-                  <CardHeader className="text-center p-8">
-                    <Zap className="w-12 h-12 mx-auto mb-4 text-pink-500" />
-                    <CardTitle className="text-xl font-playful text-pink-700">
+                <Card className="border border-slate-200/80 bg-gradient-to-br from-pink-50 to-pink-50/50 rounded-2xl hover:shadow-lg hover:border-pink-300 transition-all duration-300 group">
+                  <CardHeader className="text-center p-8 space-y-5">
+                    <div className="flex justify-center">
+                      <div className="p-3 bg-pink-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                        <Zap className="w-7 h-7 text-pink-600" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl text-slate-900">
                       Instant Learning
                     </CardTitle>
-                    <CardDescription className="font-playful text-pink-600">
-                      Get comprehensive word explanations, pronunciations, and
-                      visual aids in seconds! No waiting, just instant
-                      educational magic! ⚡
+                    <CardDescription className="text-base text-slate-600 leading-relaxed">
+                      Get comprehensive explanations, pronunciations, and visual aids in seconds
                     </CardDescription>
                   </CardHeader>
                 </Card>
@@ -360,41 +370,53 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Enhanced CTA Section */}
-        <section className="py-16">
+        {/* CTA Section */}
+        <section className="py-20 bg-gradient-to-b from-transparent via-slate-50/50 to-white/30">
           <div className="container mx-auto px-4">
-            <div className="text-center space-y-8 max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-playful text-gray-800">
-                Ready to Start Learning? 🎓
-              </h2>
-              <p className="text-lg text-gray-600 font-playful">
-                Join thousands of students already expanding their vocabulary
-                with AI-powered learning cards!
-              </p>
+            <div className="text-center space-y-8 max-w-3xl mx-auto">
+              <div className="space-y-4">
+                <h2 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
+                  Ready to Start Learning?
+                </h2>
+                <p className="text-lg text-slate-600 leading-relaxed">
+                  Join thousands of students expanding their vocabulary with AI-powered visual learning
+                </p>
+              </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Button
                   onClick={() => setShowFeedbackModal(true)}
                   size="lg"
-                  className="text-lg px-8 py-4 bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 rounded-2xl font-playful shadow-lg"
+                  className="px-8 py-6 text-base font-semibold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
                 >
-                  💭 Share Your Experience
+                  Share Your Experience
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
                 <Button
                   asChild
                   variant="outline"
                   size="lg"
-                  className="text-lg px-8 py-4 border-2 border-purple-300 text-purple-600 hover:bg-purple-50 rounded-2xl font-playful bg-transparent"
+                  className="px-8 py-6 text-base font-semibold border-2 border-slate-300 text-slate-900 hover:bg-slate-100 rounded-xl transition-all duration-300"
                 >
-                  <Link href="/pricing">View Pricing 💎</Link>
+                  <Link href="/pricing">View Pricing</Link>
                 </Button>
               </div>
 
-              <div className="flex justify-center items-center gap-4 text-sm text-gray-500 font-playful">
-                <span>✅ Comprehensive definitions</span>
-                <span>✅ Visual learning aids</span>
-                <span>✅ Expert-verified content</span>
+              <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-6 text-sm text-slate-600 pt-4">
+                <span className="flex items-center gap-2">
+                  <span className="text-green-600 font-bold">✓</span>
+                  Comprehensive definitions
+                </span>
+                <span className="hidden sm:inline text-slate-300">•</span>
+                <span className="flex items-center gap-2">
+                  <span className="text-green-600 font-bold">✓</span>
+                  Visual learning aids
+                </span>
+                <span className="hidden sm:inline text-slate-300">•</span>
+                <span className="flex items-center gap-2">
+                  <span className="text-green-600 font-bold">✓</span>
+                  Expert-verified
+                </span>
               </div>
             </div>
           </div>
@@ -440,90 +462,89 @@ export default function HomePage() {
           </div>
         </section> */}
 
-        {/* Why Kids Love Section */}
-        <section className="py-16">
+        {/* Student Testimonials Section */}
+        <section className="py-20 bg-gradient-to-b from-white/50 to-slate-50">
           <StudentTestimonialsCarousel />
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="bg-gray-50 border-t py-12">
+      <footer className="bg-slate-900 border-t border-slate-800 py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
-            <div className="grid md:grid-cols-4 gap-8">
-              <div className="space-y-4">
+            <div className="grid md:grid-cols-4 gap-12 mb-12 pb-12 border-b border-slate-800">
+              <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Mascot className="text-3xl" />
-                  <span className="text-xl font-bold font-playful text-gray-800">
+                  <span className="text-lg font-bold text-white">
                     Visualize Dictionary
                   </span>
                 </div>
-                <p className="text-gray-600 font-playful">
-                  Making vocabulary learning magical with AI technology for
-                  students worldwide.
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  Making vocabulary learning magical with AI technology for students worldwide.
                 </p>
               </div>
 
-              <div>
-                <h4 className="font-bold font-playful text-gray-800 mb-4 gap-2">
+              <div className="space-y-4">
+                <h4 className="font-semibold text-white text-sm uppercase tracking-wide">
                   Product
                 </h4>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <Link
                     href="/learn"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     Learn
                   </Link>
                   <Link
                     href="/example"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     Example
                   </Link>
                   <Link
                     href="/pricing"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     Pricing
                   </Link>
                 </div>
               </div>
 
-              <div>
-                <h4 className="font-bold font-playful text-gray-800 mb-4">
+              <div className="space-y-4">
+                <h4 className="font-semibold text-white text-sm uppercase tracking-wide">
                   Support
                 </h4>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <Link
                     href="/about"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     About Us
                   </Link>
                   <Link
                     href="/contact"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     Contact Us
                   </Link>
                 </div>
               </div>
 
-              <div>
-                <h4 className="font-bold font-playful text-gray-800 mb-4">
+              <div className="space-y-4">
+                <h4 className="font-semibold text-white text-sm uppercase tracking-wide">
                   Legal
                 </h4>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <Link
                     href="/privacy"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     Privacy Policy
                   </Link>
                   <Link
                     href="/terms"
-                    className="block text-gray-600 hover:text-blue-600 font-playful"
+                    className="block text-slate-400 hover:text-blue-400 text-sm transition-colors duration-200"
                   >
                     Terms of Service
                   </Link>
@@ -531,10 +552,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="border-t mt-8 pt-8 text-center">
-              <p className="text-gray-500 font-playful">
-                © {year} Visualize Dictionary. Made with ❤️ for curious young
-                minds.
+            <div className="text-center pt-8">
+              <p className="text-slate-500 text-sm">
+                © {year} Visualize Dictionary. Made with passion for curious young minds.
               </p>
             </div>
           </div>
