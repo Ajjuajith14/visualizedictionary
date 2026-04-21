@@ -14,6 +14,7 @@ import {
   Volume2,
   Star,
 } from "lucide-react";
+import Footer from "@/components/footer";
 
 export default function ExamplesPage() {
   const [selectedExample, setSelectedExample] = useState<number | null>(null);
@@ -131,189 +132,139 @@ export default function ExamplesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-      {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+    <div className="min-h-screen bg-background font-sans">
+      {/* Header handled by root layout or navbar component if imported, but this page has its own header. Updating it. */}
+      <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Button variant="ghost" asChild>
-            <Link href="/" className="flex items-center gap-2 font-semibold">
+          <Button variant="ghost" asChild className="rounded-xl hover:bg-muted hover:text-primary font-medium px-4">
+            <Link href="/" className="flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" />
               Back to Home
             </Link>
           </Button>
           <Link
             href="/"
-            className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+            className="text-2xl font-serif font-medium text-foreground tracking-tight"
           >
-            Visualize Dictionary
+            Visual Dictionary
           </Link>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-12 space-y-16">
+      <main className="container mx-auto px-4 py-20 space-y-32">
         {/* Hero Section */}
-        <section className="text-center space-y-6 animate-fade-in">
-          <div className="text-6xl mb-4 animate-bounce-slow">✨</div>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-            Example{" "}
-            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-              Word Searches
-            </span>
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            See how our AI transforms words into visual learning experiences
-            with definitions, examples, and beautiful illustrations
-          </p>
-        </section>
-
-        {/* How It Looks Section */}
-        <section className="space-y-8">
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-800">
-              What You'll Get
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Every search includes comprehensive information to help you truly
-              understand the word
+        <section className="text-center space-y-8 max-w-4xl mx-auto">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2">
+            <Sparkles className="h-8 w-8" />
+          </div>
+          <div className="space-y-4">
+            <h1 className="text-5xl md:text-7xl font-serif font-medium text-foreground tracking-tight leading-[1.1]">
+              Example <span className="text-primary italic">Searches</span>
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Explore how our AI transforms complex words into intuitive visual learning experiences with rich context and crystal-clear illustrations.
             </p>
           </div>
+        </section>
 
-          <div className="grid md:grid-cols-4 gap-6">
-            <Card className="p-6 rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-cyan-50 text-center">
-              <CardContent className="p-0 space-y-3">
-                <div className="w-12 h-12 bg-blue-500 rounded-xl mx-auto flex items-center justify-center">
-                  <BookOpen className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-bold text-lg text-gray-800">
-                  Clear Definition
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  Simple, age-appropriate explanations
-                </p>
-              </CardContent>
-            </Card>
+        {/* Benefits Section */}
+        <section className="space-y-16">
+          <div className="text-center space-y-4 max-w-2xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-serif font-medium text-foreground">What You'll Get</h2>
+            <p className="text-lg text-muted-foreground">Every search is a comprehensive learning package designed to make vocabulary acquisition effortless.</p>
+          </div>
 
-            <Card className="p-6 rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-pink-50 text-center">
-              <CardContent className="p-0 space-y-3">
-                <div className="w-12 h-12 bg-purple-500 rounded-xl mx-auto flex items-center justify-center">
-                  <Volume2 className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-bold text-lg text-gray-800">
-                  Pronunciation
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  Learn how to say it correctly
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="p-6 rounded-2xl border-2 border-green-200 bg-gradient-to-br from-green-50 to-teal-50 text-center">
-              <CardContent className="p-0 space-y-3">
-                <div className="w-12 h-12 bg-green-500 rounded-xl mx-auto flex items-center justify-center">
-                  <Star className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-bold text-lg text-gray-800">
-                  Example Sentences
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  See the word used in context
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="p-6 rounded-2xl border-2 border-yellow-200 bg-gradient-to-br from-yellow-50 to-orange-50 text-center">
-              <CardContent className="p-0 space-y-3">
-                <div className="w-12 h-12 bg-yellow-500 rounded-xl mx-auto flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-bold text-lg text-gray-800">AI Image</h3>
-                <p className="text-gray-600 text-sm">
-                  Visual representation to remember
-                </p>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              { icon: <BookOpen className="w-6 h-6" />, title: "Clear Definition", text: "Simple, age-appropriate explanations for everyone." },
+              { icon: <Volume2 className="w-6 h-6" />, title: "Pronunciation", text: "Master the correct way to say every word." },
+              { icon: <Star className="w-6 h-6" />, title: "Rich Context", text: "Multiple example sentences for real-world use." },
+              { icon: <Sparkles className="w-6 h-6" />, title: "AI Visuals", text: "Stunning images to create mental anchors." }
+            ].map((item, i) => (
+              <Card key={i} className="p-8 rounded-3xl border-border/50 shadow-xl bg-card hover:border-primary/30 transition-all duration-300">
+                <CardContent className="space-y-4 p-0 text-center">
+                  <div className="w-14 h-14 bg-primary/10 rounded-2xl mx-auto flex items-center justify-center text-primary">
+                    {item.icon}
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-serif font-medium text-xl text-foreground">{item.title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{item.text}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </section>
 
         {/* Example Words Grid */}
-        <section className="space-y-8">
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-800">
-              Try These Examples
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Click on any word to see the complete learning experience
-            </p>
+        <section className="space-y-16 py-12">
+          <div className="text-center space-y-4 max-w-2xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-serif font-medium text-foreground">Try These Examples</h2>
+            <p className="text-lg text-muted-foreground">Select a word below to reveal the full visual definition and learning context.</p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {exampleWords.map((example, index) => (
               <Card
                 key={index}
-                className={`cursor-pointer transition-all duration-300 rounded-2xl border-2 ${
+                className={`cursor-pointer transition-all duration-500 rounded-[2rem] border-border/50 bg-card overflow-hidden group ${
                   selectedExample === index
-                    ? "border-purple-400 shadow-2xl scale-105"
-                    : "border-gray-200 hover:border-gray-300 hover:shadow-xl hover:scale-102"
+                    ? "ring-2 ring-primary shadow-2xl scale-[1.02]"
+                    : "hover:shadow-xl hover:border-primary/20"
                 }`}
                 onClick={() =>
                   setSelectedExample(selectedExample === index ? null : index)
                 }
               >
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle
-                        className={`text-2xl font-bold bg-gradient-to-r ${example.color} bg-clip-text text-transparent mb-2`}
-                      >
-                        {example.word}
-                      </CardTitle>
-                      <p className="text-gray-500 text-sm font-mono">
-                        {example.pronunciation}
-                      </p>
-                    </div>
-                    <Badge className={getDifficultyColor(example.difficulty)}>
+                <div className="relative aspect-video bg-muted overflow-hidden">
+                  <Image
+                    src={example.imageUrl || "/placeholder.svg"}
+                    alt={example.word}
+                    fill
+                    className={`object-cover transition-transform duration-700 ${selectedExample === index ? "scale-110" : "group-hover:scale-105"}`}
+                  />
+                  <div className="absolute top-4 right-4">
+                    <Badge className={`${getDifficultyColor(example.difficulty)} rounded-full px-3 py-1 text-xs font-medium border-none shadow-sm`}>
                       {example.difficulty}
                     </Badge>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="relative w-full h-48 bg-gray-100 rounded-xl overflow-hidden">
-                    <Image
-                      src={example.imageUrl || "/placeholder.svg"}
-                      alt={example.word}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
+                </div>
+                
+                <CardContent className="p-8 space-y-6">
                   <div className="space-y-2">
-                    <Badge variant="outline" className="text-xs">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-3xl font-serif font-medium text-foreground tracking-tight">{example.word}</h3>
+                      <Volume2 className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors cursor-pointer" />
+                    </div>
+                    <p className="text-primary font-mono text-xs uppercase tracking-widest">{example.pronunciation}</p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Badge variant="outline" className="rounded-full px-3 py-0.5 text-[10px] uppercase font-bold border-border/60 text-muted-foreground">
                       {example.partOfSpeech}
                     </Badge>
-                    <Badge variant="outline" className="text-xs ml-2">
+                    <Badge variant="outline" className="rounded-full px-3 py-0.5 text-[10px] uppercase font-bold border-border/60 text-muted-foreground">
                       Ages {example.ageGroup}
                     </Badge>
                   </div>
+
                   {selectedExample === index && (
-                    <div className="space-y-4 animate-fade-in">
-                      <div>
-                        <h4 className="font-bold text-gray-800 mb-2">
-                          Definition:
-                        </h4>
-                        <p className="text-gray-600 leading-relaxed">
+                    <div className="space-y-8 pt-4 border-t border-border/50 animate-in fade-in slide-in-from-top-4 duration-500">
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Definition:</h4>
+                        <p className="text-muted-foreground leading-relaxed">
                           {example.definition}
                         </p>
                       </div>
-                      <div>
-                        <h4 className="font-bold text-gray-800 mb-2">
-                          Examples:
-                        </h4>
-                        <ul className="space-y-2">
+                      <div className="space-y-4">
+                        <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Usage Examples:</h4>
+                        <ul className="space-y-4">
                           {example.examples.map((ex, exIndex) => (
                             <li
                               key={exIndex}
-                              className="text-gray-600 text-sm flex items-start gap-2"
+                              className="text-muted-foreground text-sm flex items-start gap-3 p-4 bg-muted/30 rounded-2xl border border-border/40 italic"
                             >
-                              <span className="text-purple-500 mt-1">•</span>
+                              <span className="text-primary font-bold">“</span>
                               <span>{ex}</span>
                             </li>
                           ))}
@@ -327,101 +278,60 @@ export default function ExamplesPage() {
           </div>
         </section>
 
-        {/* Benefits Section */}
-        <section className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-3xl p-8 md:p-12 border-2 border-blue-200">
-          <div className="text-center space-y-6 mb-12">
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-800">
-              Why This Works Better
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Compared to traditional dictionaries, our visual approach helps
-              students learn faster and remember longer
-            </p>
+        {/* Comparison Section */}
+        <section className="bg-muted/30 rounded-[3rem] p-12 md:p-20 border border-border/50">
+          <div className="text-center space-y-6 mb-20 max-w-2xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-serif font-medium text-foreground tracking-tight">The Visual Advantage</h2>
+            <p className="text-lg text-muted-foreground">Our methodology is designed around how the human brain actually processes and retains information.</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="p-6 rounded-2xl border-2 border-green-200 bg-white">
-              <CardContent className="space-y-4 p-0 text-center">
-                <div className="text-4xl mb-2">🎯</div>
-                <h3 className="font-bold text-xl text-gray-800">
-                  3x Faster Learning
-                </h3>
-                <p className="text-gray-600">
-                  Visual learning helps students understand and remember words
-                  in one-third the time
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="p-6 rounded-2xl border-2 border-purple-200 bg-white">
-              <CardContent className="space-y-4 p-0 text-center">
-                <div className="text-4xl mb-2">💡</div>
-                <h3 className="font-bold text-xl text-gray-800">
-                  Better Retention
-                </h3>
-                <p className="text-gray-600">
-                  Students remember 65% more vocabulary when learning with
-                  images versus text alone
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="p-6 rounded-2xl border-2 border-blue-200 bg-white">
-              <CardContent className="space-y-4 p-0 text-center">
-                <div className="text-4xl mb-2">✨</div>
-                <h3 className="font-bold text-xl text-gray-800">
-                  More Engaging
-                </h3>
-                <p className="text-gray-600">
-                  AI-generated images make learning fun and keep students
-                  motivated to explore more words
-                </p>
-              </CardContent>
-            </Card>
+          <div className="grid md:grid-cols-3 gap-10">
+            {[
+              { icon: "🎯", title: "3x Faster", text: "Visual learning helps students understand and remember words in one-third the time." },
+              { icon: "💡", title: "65% Better", text: "Retention rates jump by 65% when learning with images versus abstract text definitions alone." },
+              { icon: "✨", title: "Pure Joy", text: "AI-generated art makes every exploratory search feel like a discovery, not a chore." }
+            ].map((stat, i) => (
+              <div key={i} className="text-center space-y-6">
+                <div className="text-6xl">{stat.icon}</div>
+                <div className="space-y-2">
+                  <h3 className="font-serif font-medium text-2xl text-foreground">{stat.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{stat.text}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Try It Yourself CTA */}
-        <section className="text-center space-y-8 py-12">
-          <div className="inline-block p-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl">
-            <Search className="w-16 h-16 text-white" />
+        {/* CTA Section */}
+        <section className="text-center space-y-10 py-20 bg-primary rounded-[3rem] text-primary-foreground shadow-2xl shadow-primary/20">
+          <div className="space-y-4 max-w-3xl mx-auto px-6">
+            <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight">Ready to Try It Yourself?</h2>
+            <p className="text-xl text-primary-foreground/80 leading-relaxed">
+              Start your own learning journey today with 5 free searches every day.
+            </p>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-800">
-            Ready to Try It Yourself?
-          </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Start learning with your own words today! Get 5 free searches every
-            day.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-5 justify-center px-6 pt-4">
             <Button
               asChild
               size="lg"
-              className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white px-8 py-6 text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all"
+              className="bg-white text-primary hover:bg-white/90 h-16 px-10 text-lg rounded-2xl shadow-xl transition-all font-medium"
             >
-              <Link href="/">Search Your First Word</Link>
+              <Link href="/">Try Your First Word</Link>
             </Button>
             <Button
               asChild
               variant="outline"
               size="lg"
-              className="px-8 py-6 text-lg rounded-2xl border-2 border-gray-300 hover:border-gray-400 transition-all bg-transparent"
+              className="border-accent/30 text-accent h-16 px-10 text-lg rounded-2xl hover:bg-white/50 hover:text-primary transition-all font-medium backdrop-blur-sm"
             >
-              <Link href="/learn">Learn More Tips</Link>
+              <Link href="/learn">View Learning Tips</Link>
             </Button>
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="border-t bg-white/80 backdrop-blur-sm py-8">
-        <div className="container mx-auto px-4 text-center text-gray-600">
-          <p>
-            &copy; 2025 Visualize Dictionary. Visual vocabulary learning for
-            everyone.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -1,258 +1,219 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import { BookmarkPlus, Share2, ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Volume2, BookOpen, Lightbulb, Globe, CheckCircle } from "lucide-react";
-import { LoadingMessages } from "./loading-messages";
-import { ImageLoadingAnimation } from "./image-loading-animation";
-import type { WordResponse } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
-interface WordResultProps {
-  result: WordResponse | null;
-  loading?: boolean;
-  imageLoading?: boolean;
-  onImageLoad?: (imageUrl: string) => void;
+export interface WordData {
+  word: string;
+  pronunciation: string;
+  partOfSpeech: string;
+  definition: string;
+  trueMeaningNote: string;
+  simpleExplanation: string;
+  realWorldScenario: string;
+  examples: string[];
+  imagePrompt: string;
+  image_url?: string | null;
 }
 
-export function WordResult({
-  result,
-  loading,
-  imageLoading,
-  onImageLoad,
-}: WordResultProps) {
-  const [imageLoadingState, setImageLoadingState] = useState(true);
+interface WordResultProps {
+  data: WordData;
+  imageUrl?: string;
+  onWordClick?: (word: string) => void;
+}
+
+export function WordResult({ data, imageUrl, onWordClick }: WordResultProps) {
+  const [imageLoading, setImageLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
 
-  useEffect(() => {
-    if (result?.image_url && onImageLoad) {
-      onImageLoad(result.image_url);
-    }
-  }, [result?.image_url, onImageLoad]);
-
-  const playPronunciation = () => {
-    if ("speechSynthesis" in window && result?.pronunciation) {
-      setIsPlaying(true);
-      const utterance = new SpeechSynthesisUtterance(result.word);
-      utterance.rate = 0.8;
-      utterance.pitch = 1.1;
-      utterance.onend = () => setIsPlaying(false);
-      speechSynthesis.speak(utterance);
+  const handleShare = async () => {
+    try {
+      await navigator.share({
+        title: `Definition of "${data.word}"`,
+        text: `Learn the meaning of "${data.word}" on Visual Dictionary`,
+        url: window.location.href,
+      });
+    } catch {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Link copied to clipboard");
     }
   };
 
-  const handleImageLoad = () => {
-    setImageLoadingState(false);
-    setImageError(false);
-    setImageLoaded(true);
+  const handleBookmark = () => {
+    toast.success(`"${data.word}" added to your saved words`);
   };
 
-  const handleImageError = () => {
-    setImageLoadingState(false);
-    setImageError(true);
-    setImageLoaded(false);
-  };
-
-  if (loading) {
-    return (
-      <Card className="w-full max-w-6xl mx-auto shadow-xl rounded-3xl border-2 border-blue-200">
-        <CardContent className="p-6 sm:p-10">
-          <div className="flex items-center justify-center py-12 sm:py-16">
-            <LoadingMessages />
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!result) {
-    return null;
-  }
-
-  // Loader should show while image_url is NOT yet available
-  const waitingForImage = !result.image_url && !imageError;
-
-  // Show shimmer while actual <Image> is loading
-  const stillLoadingImage =
-    result.image_url && imageLoadingState && !imageError;
-
-  const showImageLoading = waitingForImage || stillLoadingImage;
+  const phonetic = data.pronunciation;
 
   return (
-    <Card className="w-full max-w-6xl mx-auto shadow-xl rounded-3xl border-2 border-blue-200 overflow-hidden">
-      <CardContent className="p-0">
-        {/* Header with Word and Pronunciation */}
-        <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-6 sm:p-8">
-          <div className="flex items-center justify-center gap-3 sm:gap-4">
-            <h2 className="font-bold font-playful capitalize text-[clamp(2rem,6vw,3.5rem)]">
-              {result.word}
-            </h2>
-            {result.pronunciation && (
-              <Button
-                onClick={playPronunciation}
-                disabled={isPlaying}
-                variant="ghost"
-                size="sm"
-                className="text-white hover:bg-white/20 rounded-full"
-              >
-                <Volume2
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                    isPlaying ? "animate-pulse" : ""
-                  }`}
-                />
-              </Button>
-            )}
-          </div>
-          <div className="text-center mt-2 space-y-2">
-            {result.pronunciation && (
-              <p className="text-base sm:text-lg md:text-xl font-playful opacity-90">
-                {result.pronunciation}
-              </p>
-            )}
-            {result.partOfSpeech && (
-              <Badge className="bg-white/20 text-white font-playful text-xs sm:text-sm">
-                {result.partOfSpeech}
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        <div className="p-3 sm:p-6 md:p-12 space-y-6 sm:space-y-8">
-          <div className="grid md:grid-cols-2 gap-6 sm:gap-10 items-start">
-            {/* Content Section – FIRST on mobile, SECOND on desktop */}
-            <div className="order-1 md:order-2 space-y-4 sm:space-y-6">
-              {/* Simple Explanation */}
-              {result.simpleExplanation && (
-                <div className="bg-green-50 rounded-2xl p-4 sm:p-6 border-2 border-green-200">
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-green-700 mb-2 sm:mb-3 flex items-center gap-2">
-                    <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5" />
-                    Simple Explanation
-                  </h3>
-                  <p className="text-base sm:text-lg md:text-xl text-green-800 leading-relaxed">
-                    {result.simpleExplanation}
-                  </p>
-                </div>
-              )}
-
-              {/* Core Definition */}
-              <div className="bg-blue-50 rounded-2xl p-4 sm:p-6 border-2 border-blue-200">
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-blue-700 mb-2 sm:mb-3 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
-                  Definition
-                </h3>
-                <p className="text-base sm:text-lg md:text-xl text-blue-800 leading-relaxed mb-2 sm:mb-3">
-                  {result.definition}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="w-full max-w-4xl mx-auto"
+    >
+      <div className="overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xl shadow-black/5">
+        <div className="p-6 md:p-8">
+          {/* Header Section - Always at the top */}
+          <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-foreground capitalize">
+                {data.word}
+              </h1>
+              {phonetic && (
+                <p className="text-muted-foreground text-lg mt-2 font-medium">
+                  {phonetic}
                 </p>
-                {result.trueMeaningNote && (
-                  <p className="text-sm text-blue-600 italic">
-                    {result.trueMeaningNote}
-                  </p>
-                )}
-              </div>
-
-              {/* Real World Scenario */}
-              {result.realWorldScenario && (
-                <div className="bg-purple-50 rounded-2xl p-4 sm:p-6 border-2 border-purple-200">
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-playful text-purple-700 mb-2 sm:mb-3 flex items-center gap-2">
-                    <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
-                    Real World Example
-                  </h3>
-                  <p className="text-base sm:text-lg md:text-xl text-purple-800 leading-relaxed">
-                    {result.realWorldScenario}
-                  </p>
-                </div>
               )}
             </div>
-
-            {/* Image Section – SECOND on mobile, FIRST on desktop */}
-            <div className="order-2 md:order-1 space-y-4 sm:space-y-6 md:m-8">
-              <div className="relative rounded-2xl overflow-hidden shadow-lg border-4 border-yellow-200 min-h-[300px] sm:min-h-[400px]">
-                {showImageLoading && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24">
-                      <ImageLoadingAnimation />
-                    </div>
-                  </div>
-                )}
-                {imageError && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
-                    <div className="text-center p-4 sm:p-6">
-                      <div className="text-4xl sm:text-6xl mb-4">🖼️</div>
-                      <p className="text-base sm:text-lg text-gray-600 font-playful mb-2">
-                        Visual not available
-                      </p>
-                      <p className="text-xs sm:text-sm text-gray-400 font-playful">
-                        Don't worry, the definition is still here!
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {result.image_url && (
-                  <Image
-                    src={result.image_url}
-                    alt={`Visual representation of ${result.word}`}
-                    fill
-                    className={`object-cover transition-opacity duration-500 ${
-                      imageLoadingState ? "opacity-0" : "opacity-100"
-                    }`}
-                    onLoad={handleImageLoad}
-                    onError={handleImageError}
-                    priority
-                  />
-                )}
-              </div>
-
-              {showImageLoading && (
-                <div className="text-center">
-                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-50 rounded-full border border-blue-200">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
-                    <span className="text-xs sm:text-sm font-playful text-blue-700">
-                      Creating your visual masterpiece...
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {imageLoaded && (
-                <div className="text-center">
-                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-green-50 rounded-full border border-green-200">
-                    <CheckCircle className="w-4 h-4 text-green-500" />
-                    <span className="text-xs sm:text-sm font-playful text-green-700">
-                      Visual ready!
-                    </span>
-                  </div>
-                </div>
-              )}
+            <div className="flex items-center gap-2">
+              <Badge className="bg-primary/10 text-primary font-medium border-0 rounded-lg px-3 py-1 text-sm">
+                {data.partOfSpeech}
+              </Badge>
             </div>
           </div>
 
-          {/* Examples Section */}
-          {result.examples && result.examples.length > 0 && (
-            <div className="bg-yellow-50 rounded-2xl p-6 sm:p-8 border-2 border-yellow-200">
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-playful text-yellow-700 mb-4 sm:mb-6 flex text-center justify-center items-center gap-2">
-                📝 Example sentences
-              </h3>
-              <div className="space-y-3 sm:space-y-4">
-                {result.examples.map((example, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 bg-white rounded-xl border border-yellow-200"
-                  >
-                    <p className="text-base sm:text-lg md:text-xl text-yellow-800 leading-relaxed flex-1">
-                      {example}
+          <div className="space-y-8">
+            {/* Top Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleBookmark}
+                className="gap-2 rounded-xl border-border/80 hover:border-primary/40 hover:bg-primary/5 transition-all"
+              >
+                <BookmarkPlus className="h-4 w-4" />
+                Save word
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleShare}
+                className="gap-2 rounded-xl border-border/80 hover:border-primary/40 hover:bg-primary/5 transition-all"
+              >
+                <Share2 className="h-4 w-4" />
+                Share definition
+              </Button>
+            </div>
+
+            {/* Definition Section */}
+            <div className="space-y-6">
+              <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10">
+                <h3 className="text-sm font-semibold text-primary uppercase tracking-wider mb-2">
+                  Primary Meaning
+                </h3>
+                <p className="text-xl md:text-2xl font-serif text-foreground leading-snug">
+                  {data.definition}
+                </p>
+              </div>
+
+              {/* Simple & True Meaning */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="p-5 rounded-xl border border-border/60 bg-muted/30">
+                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">
+                    Simple Breakdown
+                  </h4>
+                  <p className="text-sm text-foreground leading-relaxed">
+                    {data.simpleExplanation}
+                  </p>
+                </div>
+                <div className="p-5 rounded-xl border border-border/60 bg-muted/30">
+                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">
+                    Professional Usage
+                  </h4>
+                  <p className="text-sm text-foreground leading-relaxed">
+                    {data.trueMeaningNote}
+                  </p>
+                </div>
+              </div>
+
+              {/* Examples */}
+              <div className="space-y-4">
+                <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  Real-world Usage Examples
+                </h4>
+                <div className="space-y-3">
+                  {data.examples.map((example, i) => (
+                    <div
+                      key={i}
+                      className="pl-4 border-l-2 border-primary/20 py-1"
+                    >
+                      <p className="text-foreground italic">
+                        &ldquo;{example}&rdquo;
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Visual Context Text */}
+              <div className="pt-2">
+                <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <ExternalLink className="h-4 w-4 text-primary" />
+                  Visual Representation Context
+                </h4>
+                <p className="text-sm text-muted-foreground leading-relaxed bg-muted/20 p-4 rounded-xl border border-border/40">
+                  {data.realWorldScenario}
+                </p>
+              </div>
+
+              {/* Image Section - Balanced ratio for desktop */}
+              <div className="mt-6 md:mt-8">
+                {imageUrl && !imageError ? (
+                  <div className="relative w-full h-[220px] sm:h-[260px] md:h-[320px] lg:h-[400px] bg-muted rounded-xl md:rounded-2xl overflow-hidden shadow-inner">
+                    {imageLoading && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                        <Loader2 className="h-6 w-6 md:h-8 md:w-8 animate-spin text-muted-foreground" />
+                      </div>
+                    )}
+
+                    <Image
+                      src={imageUrl}
+                      alt={`Visual representation of ${data.word}`}
+                      fill
+                      className={cn(
+                        "object-cover transition-opacity duration-500 md:duration-700",
+                        imageLoading ? "opacity-0" : "opacity-100",
+                      )}
+                      onLoad={() => setImageLoading(false)}
+                      onError={() => {
+                        setImageLoading(false);
+                        setImageError(true);
+                      }}
+                    />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                  </div>
+                ) : (
+                  !imageUrl && (
+                    <div className="flex flex-col items-center justify-center p-8 md:p-12 bg-muted/20 rounded-xl md:rounded-2xl border-2 border-dashed border-border/40 text-center">
+                      <Loader2 className="h-6 w-6 md:h-8 md:w-8 animate-spin text-primary/40 mb-2 md:mb-3" />
+                      <p className="text-xs md:text-sm text-muted-foreground">
+                        Generating visual representation...
+                      </p>
+                    </div>
+                  )
+                )}
+
+                {imageError && (
+                  <div className="flex items-center justify-center p-8 md:p-12 bg-muted/20 rounded-xl md:rounded-2xl border-2 border-dashed border-destructive/20 text-center">
+                    <p className="text-xs md:text-sm text-destructive/60">
+                      Failed to load visual representation.
                     </p>
                   </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </motion.div>
   );
 }

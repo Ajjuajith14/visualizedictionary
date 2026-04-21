@@ -1,14 +1,28 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { generateWordDefinition } from "@/lib/openai";
 import { createServerClient } from "@/lib/supabase";
+import { enforceUsageLimit, registerGuardFailure, withUsage } from "@/lib/api-usage-guard";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   console.log("🔍 Search API called");
+  let usage: { remainingRequests: number; totalLimit: number } | null = null;
 
   try {
     const { word, responseType = "friendly" } = await request.json();
+    const guardResult = await enforceUsageLimit(request, {
+      input: typeof word === "string" ? word : "",
+    });
+    if (!guardResult.ok) return guardResult.response;
+    const { usage: guardUsage, context } = guardResult;
+    usage = guardUsage;
+    const fail = (payload: Record<string, unknown>, status: number) => {
+      const blockedResponse = registerGuardFailure(context);
+      if (blockedResponse) return blockedResponse;
+      return NextResponse.json(withUsage(payload, guardUsage), { status });
+    };
+
     console.log(
       `📝 Processing word: "${word}" with responseType: "${responseType}"`
     );
@@ -16,31 +30,31 @@ export async function POST(request: NextRequest) {
     // Validation 1: Check if word exists and is a string
     if (!word || typeof word !== "string") {
       console.error("❌ Invalid word parameter");
-      return NextResponse.json(
+      return fail(
         {
           error: "Word is required and must be a string",
           type: "INVALID_INPUT",
         },
-        { status: 400 }
+        400
       );
     }
 
     // Validation 2: Check for spaces in the word
     if (word.includes(" ") || word.trim() !== word) {
       console.error("❌ Word contains spaces");
-      return NextResponse.json(
+      return fail(
         {
           error: "Word cannot contain spaces. Please enter a single word only.",
           type: "CONTAINS_SPACES",
         },
-        { status: 400 }
+        400
       );
     }
 
     // Validation 3: Check word length (max 30 characters)
     if (word.length > 30) {
       console.error("❌ Word too long");
-      return NextResponse.json(
+      return fail(
         {
           error:
             "Word is too long. Please enter a word with less than 30 characters.",
@@ -48,19 +62,19 @@ export async function POST(request: NextRequest) {
           maxLength: 30,
           currentLength: word.length,
         },
-        { status: 400 }
+        400
       );
     }
 
     // Validation 4: Check for minimum length
     if (word.length < 1) {
       console.error("❌ Word too short");
-      return NextResponse.json(
+      return fail(
         {
           error: "Please enter a valid word.",
           type: "TOO_SHORT",
         },
-        { status: 400 }
+        400
       );
     }
 
@@ -68,13 +82,13 @@ export async function POST(request: NextRequest) {
     const validWordPattern = /^[\p{L}\p{M}ʼ'’-]+$/u;
     if (!validWordPattern.test(word)) {
       console.error("❌ Word contains invalid characters");
-      return NextResponse.json(
+      return fail(
         {
           error:
             "Word can only contain letters, hyphens (-), and apostrophes ('). No numbers or special characters allowed.",
           type: "INVALID_CHARACTERS",
         },
-        { status: 400 }
+        400
       );
     }
 
@@ -82,13 +96,13 @@ export async function POST(request: NextRequest) {
     const repeatedCharPattern = /(.)\1{4,}/;
     if (repeatedCharPattern.test(word)) {
       console.error("❌ Word has too many repeated characters");
-      return NextResponse.json(
+      return fail(
         {
           error:
             "Please enter a real word. Avoid words with too many repeated characters.",
           type: "REPEATED_CHARACTERS",
         },
-        { status: 400 }
+        400
       );
     }
 
@@ -104,12 +118,12 @@ export async function POST(request: NextRequest) {
     ];
     if (commonNonWords.includes(word.toLowerCase())) {
       console.error("❌ Common non-word detected");
-      return NextResponse.json(
+      return fail(
         {
           error: "Please enter a real word to learn about.",
           type: "NON_WORD",
         },
-        { status: 400 }
+        400
       );
     }
 
@@ -143,14 +157,14 @@ export async function POST(request: NextRequest) {
           errorMessage.includes("unknown word")
         ) {
           console.error("❌ Word not found in dictionary");
-          return NextResponse.json(
+          return fail(
             {
               error:
                 "This word was not found in our dictionary. Please check the spelling or try a different word.",
               type: "WORD_NOT_FOUND",
               suggestion: "Make sure you've spelled the word correctly.",
             },
-            { status: 404 }
+            404
           );
         }
 
@@ -158,14 +172,14 @@ export async function POST(request: NextRequest) {
         console.error(
           "❌ OpenAI configured but request failed, returning error"
         );
-        return NextResponse.json(
+        return fail(
           {
             error:
               "Unable to process your request right now. Please try again later.",
             type: "API_ERROR",
             timestamp: new Date().toISOString(),
           },
-          { status: 500 }
+          500
         );
       }
     }
@@ -180,14 +194,14 @@ export async function POST(request: NextRequest) {
         definitionLower.includes("unknown word")
       ) {
         console.error("❌ AI determined word is not real");
-        return NextResponse.json(
+        return fail(
           {
             error:
               "This doesn't appear to be a real word. Please check the spelling or try a different word.",
             type: "INVALID_WORD",
             suggestion: "Try searching for a common English word.",
           },
-          { status: 404 }
+          404
         );
       }
     }
@@ -218,19 +232,34 @@ export async function POST(request: NextRequest) {
     }
 
     console.log("✅ Returning successful response");
-    return NextResponse.json({
-      ...wordData,
-      image_url: null, // Will be updated by client-side image generation
-    });
+    return NextResponse.json(
+      withUsage(
+        {
+          ...wordData,
+          image_url: null, // Will be updated by client-side image generation
+        },
+        guardUsage,
+      ),
+    );
   } catch (error) {
     console.error("❌ Search API error:", error);
     return NextResponse.json(
-      {
-        error: "Failed to process search request",
-        type: "SERVER_ERROR",
-        details: error instanceof Error ? error.message : "Unknown error",
-        timestamp: new Date().toISOString(),
-      },
+      usage
+        ? withUsage(
+            {
+              error: "Failed to process search request",
+              type: "SERVER_ERROR",
+              details: error instanceof Error ? error.message : "Unknown error",
+              timestamp: new Date().toISOString(),
+            },
+            usage,
+          )
+        : {
+            error: "Failed to process search request",
+            type: "SERVER_ERROR",
+            details: error instanceof Error ? error.message : "Unknown error",
+            timestamp: new Date().toISOString(),
+          },
       { status: 500 }
     );
   }

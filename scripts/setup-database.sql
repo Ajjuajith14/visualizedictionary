@@ -40,3 +40,10 @@ CREATE POLICY "Users can view own searches" ON searches
 
 CREATE POLICY "Users can insert own searches" ON searches
   FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- Anonymous API usage meter (daily)
+CREATE TABLE IF NOT EXISTS api_usage (
+  user_id TEXT PRIMARY KEY,
+  requests_count INT NOT NULL DEFAULT 0,
+  last_reset DATE NOT NULL DEFAULT CURRENT_DATE
+);

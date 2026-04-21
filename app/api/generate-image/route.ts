@@ -1,17 +1,30 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { generateWordImage } from "@/lib/getimg"
 import type { ResponseType } from "@/lib/promptai"
+import { enforceUsageLimit, registerGuardFailure, withUsage } from "@/lib/api-usage-guard"
 
 export const dynamic = "force-dynamic"
 
 export async function POST(request: NextRequest) {
   console.log("🖼️ Generate Image API called")
+  let usage: { remainingRequests: number; totalLimit: number } | null = null
 
   try {
     const body = await request.json()
     console.log("📦 Request body:", JSON.stringify(body, null, 2))
 
     const { imagePrompt, prompt, word, responseType = "simple" } = body
+    const guardResult = await enforceUsageLimit(request, {
+      input: typeof word === "string" ? word : "",
+    })
+    if (!guardResult.ok) return guardResult.response
+    const { usage: guardUsage, context } = guardResult
+    usage = guardUsage
+    const fail = (payload: Record<string, unknown>, status: number) => {
+      const blockedResponse = registerGuardFailure(context)
+      if (blockedResponse) return blockedResponse
+      return NextResponse.json(withUsage(payload, guardUsage), { status })
+    }
 
     let finalPrompt = imagePrompt || prompt
 
@@ -45,12 +58,12 @@ export async function POST(request: NextRequest) {
         word,
         finalPrompt,
       })
-      return NextResponse.json(
+      return fail(
         {
           error: "Image prompt is required and must be a string",
           received: { imagePrompt, prompt, word, finalPrompt },
         },
-        { status: 400 },
+        400,
       )
     }
 
@@ -62,19 +75,28 @@ export async function POST(request: NextRequest) {
 
     if (imageUrl) {
       console.log("✅ Image generation successful")
-      return NextResponse.json({ image_url: imageUrl })
+      return NextResponse.json(withUsage({ image_url: imageUrl }, guardUsage))
     } else {
       console.error("❌ Image generation failed")
-      return NextResponse.json({ error: "Failed to generate image" }, { status: 500 })
+      return fail({ error: "Failed to generate image" }, 500)
     }
   } catch (error) {
     console.error("❌ Generate Image API error:", error)
     return NextResponse.json(
-      {
-        error: "Failed to generate image",
-        details: error instanceof Error ? error.message : "Unknown error",
-        timestamp: new Date().toISOString(),
-      },
+      usage
+        ? withUsage(
+            {
+              error: "Failed to generate image",
+              details: error instanceof Error ? error.message : "Unknown error",
+              timestamp: new Date().toISOString(),
+            },
+            usage,
+          )
+        : {
+            error: "Failed to generate image",
+            details: error instanceof Error ? error.message : "Unknown error",
+            timestamp: new Date().toISOString(),
+          },
       { status: 500 },
     )
   }

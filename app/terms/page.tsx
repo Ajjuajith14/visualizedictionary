@@ -4,15 +4,16 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, FileText, Mail, Globe } from "lucide-react"
+import Footer from "@/components/footer"
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-background font-sans">
       {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Button variant="ghost" asChild>
-            <Link href="/" className="flex items-center gap-2 font-playful">
+      <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <Button variant="ghost" asChild className="rounded-xl hover:bg-muted hover:text-primary font-medium px-4">
+            <Link href="/" className="flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" />
               Back to Home
             </Link>
@@ -20,119 +21,82 @@ export default function TermsPage() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-12 max-w-4xl">
-        <Card className="shadow-xl rounded-3xl border-2 border-purple-200">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <FileText className="w-12 h-12 text-purple-600" />
+      <main className="container mx-auto px-4 py-20 max-w-4xl">
+        <div className="space-y-12">
+          <div className="text-center space-y-4">
+            <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2">
+              <FileText className="w-8 h-8" />
             </div>
-            <CardTitle className="text-3xl font-bold font-playful text-purple-700">Terms & Conditions</CardTitle>
-            <p className="text-gray-600 font-playful">
+            <h1 className="text-4xl md:text-5xl font-serif font-medium text-foreground tracking-tight">Terms & Conditions</h1>
+            <p className="text-muted-foreground font-medium">
               Effective Date: August 27, 2025
-              <br />
-              Last Updated: August 27, 2025
             </p>
-          </CardHeader>
+          </div>
 
-          <CardContent className="prose prose-purple max-w-none p-8 space-y-6">
-            <p className="text-gray-700 leading-relaxed">
-              Welcome to VisualizeDictionary.com. By using our website, you agree to the following terms.
-            </p>
-
-            <div className="space-y-6">
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">1. Purpose of the Site</h2>
-                <p className="text-gray-700">
-                  VisualizeDictionary.com is an educational tool that provides word meanings, examples, and AI-generated
-                  images to help learners understand and remember words.
+          <Card className="shadow-2xl rounded-3xl border-border/50 bg-card overflow-hidden">
+            <CardContent className="p-8 md:p-12 space-y-10">
+              <div className="prose prose-slate max-w-none">
+                <p className="text-lg text-muted-foreground leading-relaxed text-center">
+                  Welcome to VisualizeDictionary.com. By using our website, you agree to the following terms and principles that govern our educational platform.
                 </p>
-              </section>
+              </div>
 
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">2. Acceptable Use</h2>
-                <p className="text-gray-700 mb-2">You agree not to:</p>
-                <ul className="list-disc list-inside space-y-1 text-gray-700">
-                  <li>Use the site for unlawful or harmful purposes.</li>
-                  <li>Attempt to disrupt, hack, or misuse the website.</li>
-                  <li>Copy or republish content for commercial purposes without permission.</li>
-                </ul>
-              </section>
-
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">3. Content Disclaimer</h2>
-                <div className="space-y-2 text-gray-700">
-                  <p>The content provided (definitions, examples, images) is generated using AI.</p>
-                  <p>
-                    We do not guarantee accuracy of results and they may not fully align with official dictionary
-                    sources.
+              <div className="grid gap-12">
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-serif font-medium text-foreground">1. Purpose & Service</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    VisualizeDictionary.com is an educational tool that provides word meanings, examples, and AI-generated
+                    images to help learners understand and remember vocabulary through visual associations.
                   </p>
-                  <p>Users should not rely solely on this site for critical educational or professional decisions.</p>
-                  <p>
-                    The site may generate results for adult or inappropriate words. We are not responsible if children
-                    access such content; supervision is the responsibility of parents/guardians.
-                  </p>
-                </div>
-              </section>
+                </section>
 
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">4. Educational Use Only</h2>
-                <p className="text-gray-700">
-                  This website is provided for educational purposes only. It is not a certified or official dictionary.
-                </p>
-              </section>
-
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">5. Intellectual Property</h2>
-                <div className="space-y-2 text-gray-700">
-                  <p>The website design, branding, and original content belong to VisualizeDictionary.com.</p>
-                  <p>
-                    AI-generated images and text may have usage limits depending on the API providers (e.g., OpenAI,
-                    image generation APIs).
-                  </p>
-                </div>
-              </section>
-
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">6. Limitation of Liability</h2>
-                <div className="space-y-2 text-gray-700">
-                  <p>The site is provided "as is."</p>
-                  <p>
-                    We are not liable for any direct, indirect, or incidental damages arising from the use of the
-                    website or its content.
-                  </p>
-                  <p>
-                    The owners of VisualizeDictionary.com are not responsible for how users (including minors) use the site,
-                    including searches for inappropriate or adult content.
-                  </p>
-                </div>
-              </section>
-
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">7. Changes to These Terms</h2>
-                <p className="text-gray-700">
-                  We may update these Terms at any time. Updates will be posted on this page with a new "Last Updated"
-                  date.
-                </p>
-              </section>
-
-              <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">8. Contact Us</h2>
-                <div className="space-y-2 text-gray-700">
-                  <p>If you have questions about these Terms, please reach out to us:</p>
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-purple-600" />
-                    <span>meaningwithai@gmail.com</span>
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-serif font-medium text-foreground">2. Content Disclaimer</h2>
+                  <div className="space-y-4 text-muted-foreground leading-relaxed">
+                    <p>The content provided (definitions, examples, images) is generated using Artificial Intelligence. While we strive for accuracy, the results may not always perfectly align with official educational standards.</p>
+                    <p>The site may generate results for a wide variety of words. Parents and guardians are responsible for supervising children's activities and search terms on the platform.</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-purple-600" />
-                    <span>https://visualizedictionary.com/</span>
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-serif font-medium text-foreground">3. Intellectual Property</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    The platform design, branding, and original code belong to VisualizeDictionary.com. AI-generated assets may have separate usage limits determined by our service providers.
+                  </p>
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-serif font-medium text-foreground">4. Acceptable Use</h2>
+                  <ul className="grid gap-3 text-muted-foreground leading-relaxed">
+                    <li className="flex gap-3"><div className="h-1.5 w-1.5 rounded-full bg-primary mt-2.5 flex-shrink-0" /> No use of the site for unlawful or harmful purposes.</li>
+                    <li className="flex gap-3"><div className="h-1.5 w-1.5 rounded-full bg-primary mt-2.5 flex-shrink-0" /> No automated scraping or disruptive activities.</li>
+                    <li className="flex gap-3"><div className="h-1.5 w-1.5 rounded-full bg-primary mt-2.5 flex-shrink-0" /> Content is for personal and educational use only.</li>
+                  </ul>
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-serif font-medium text-foreground">5. Contact Support</h2>
+                  <div className="bg-primary/5 rounded-2xl p-6 space-y-4">
+                    <p className="text-muted-foreground">For any legal or service inquiries, please reach out to us:</p>
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center gap-3 text-primary font-medium">
+                        <Mail className="w-5 h-5" />
+                        <span>meaningwithai@gmail.com</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-muted-foreground font-medium">
+                        <Globe className="w-5 h-5" />
+                        <span>https://visualizedictionary.com/</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </section>
-            </div>
-          </CardContent>
-        </Card>
+                </section>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </main>
+
+      <Footer />
     </div>
   )
 }

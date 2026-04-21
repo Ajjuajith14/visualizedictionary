@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client"
 
 import Link from "next/link"
@@ -55,7 +56,7 @@ export default function NotFound() {
 
         {/* Fun message */}
         <div className="animate-pulse delay-1000">
-          <p className="text-sm text-gray-500 font-playful">Don't worry, even cats get lost sometimes! 🐱</p>
+          <p className="text-sm text-gray-500 font-playful">Don&apos;t worry, even cats get lost sometimes! 🐱</p>
         </div>
       </div>
 

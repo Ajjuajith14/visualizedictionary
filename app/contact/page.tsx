@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mascot } from "@/components/ui/mascot"
-import { ArrowLeft, Mail, MessageCircle, Heart, CheckCircle } from 'lucide-react'
+import { ArrowLeft, Mail, MessageCircle, Heart, CheckCircle, Sparkles } from 'lucide-react'
 import { toast } from "sonner"
+import { apiFetch } from "@/lib/api-client"
+import Footer from "@/components/footer"
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -30,7 +32,7 @@ export default function ContactPage() {
 
     setLoading(true)
     try {
-      const response = await fetch("/api/contact", {
+      const response = await apiFetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -66,12 +68,12 @@ export default function ContactPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+      <div className="min-h-screen bg-background">
         {/* Header */}
-        <header className="border-b bg-white/80 backdrop-blur-sm">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-            <Button variant="ghost" asChild>
-              <Link href="/" className="flex items-center gap-2 font-playful">
+        <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-50">
+          <div className="container mx-auto px-4 py-4">
+            <Button variant="ghost" asChild className="rounded-xl hover:bg-muted hover:text-primary font-medium px-4">
+              <Link href="/" className="flex items-center gap-2">
                 <ArrowLeft className="w-4 h-4" />
                 Back to Home
               </Link>
@@ -79,22 +81,26 @@ export default function ContactPage() {
           </div>
         </header>
 
-        <main className="container mx-auto px-4 py-16 flex items-center justify-center">
-          <Card className="w-full max-w-md shadow-xl rounded-3xl border-2 border-green-200 bg-white/90 backdrop-blur-sm">
-            <CardContent className="p-8 text-center space-y-6">
-              <div className="text-6xl">✅</div>
-              <h2 className="text-2xl font-bold font-playful text-green-600">Message Sent!</h2>
-              <p className="text-gray-600 font-playful">
-                Thank you for reaching out! We’ve received your message and will get back to you soon.
-              </p>
-              <div className="space-y-3">
-                <Button asChild className="w-full rounded-xl bg-gradient-to-r from-green-500 to-blue-500 font-playful">
-                  <Link href="/">Continue Learning 🚀</Link>
+        <main className="container mx-auto px-4 py-24 flex items-center justify-center">
+          <Card className="w-full max-w-md shadow-2xl rounded-3xl border-border/50 bg-card">
+            <CardContent className="p-10 text-center space-y-8">
+              <div className="mx-auto w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
+                <CheckCircle className="w-10 h-10 text-primary" />
+              </div>
+              <div className="space-y-4">
+                <h2 className="text-3xl font-serif font-medium text-foreground">Message Sent!</h2>
+                <p className="text-muted-foreground">
+                  Thank you for reaching out. We’ve received your message and will get back to you soon.
+                </p>
+              </div>
+              <div className="space-y-4 pt-4">
+                <Button asChild className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-12 shadow-lg shadow-primary/20 transition-all duration-300">
+                  <Link href="/">Continue Learning</Link>
                 </Button>
                 <Button 
-                  variant="outline" 
+                  variant="ghost" 
                   onClick={() => setSubmitted(false)}
-                  className="w-full rounded-xl font-playful"
+                  className="w-full rounded-xl text-muted-foreground hover:text-foreground h-12"
                 >
                   Send Another Message
                 </Button>
@@ -107,12 +113,12 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-background font-sans">
       {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Button variant="ghost" asChild>
-            <Link href="/" className="flex items-center gap-2 font-playful">
+      <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <Button variant="ghost" asChild className="rounded-xl hover:bg-muted hover:text-primary font-medium px-4">
+            <Link href="/" className="flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" />
               Back to Home
             </Link>
@@ -120,58 +126,68 @@ export default function ContactPage() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-12 space-y-12">
+      <main className="container mx-auto px-4 py-20 space-y-24">
         {/* Hero Section */}
-        <div className="text-center space-y-6">
-          <Mascot />
-          <h1 className="text-4xl md:text-6xl font-bold font-playful bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 bg-clip-text text-transparent">
-            Get in Touch! 💌
-          </h1>
-          <p className="text-xl text-gray-600 font-playful max-w-2xl mx-auto">
-            Have questions, suggestions, or just want to say hi? We’d love to hear from you!
-          </p>
+        <div className="text-center space-y-8 max-w-3xl mx-auto">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2">
+            <Mail className="h-8 w-8" />
+          </div>
+          <div className="space-y-4">
+            <h1 className="text-5xl md:text-6xl font-serif font-medium text-foreground tracking-tight">
+              Get in Touch
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed px-4">
+              Have questions, suggestions, or just want to say hi? We’d love to hear from you and help you on your learning journey.
+            </p>
+          </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-12 max-w-5xl mx-auto">
+        <div className="grid lg:grid-cols-5 gap-16 max-w-6xl mx-auto pb-20">
           {/* Contact Form */}
-          <Card className="shadow-xl rounded-3xl border-2 border-blue-200">
-            <CardHeader>
-              <CardTitle className="text-2xl font-playful text-blue-700 flex items-center gap-2">
-                <MessageCircle className="w-6 h-6" />
+          <Card className="lg:col-span-3 shadow-2xl rounded-3xl border-border/50 bg-card overflow-hidden">
+            <CardHeader className="bg-muted/30 p-8 border-b border-border/50">
+              <CardTitle className="text-2xl font-serif font-medium text-foreground flex items-center gap-3">
+                <MessageCircle className="w-6 h-6 text-primary" />
                 Send us a message
               </CardTitle>
             </CardHeader>
 
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
+            <CardContent className="p-8">
+              <form onSubmit={handleSubmit} className="space-y-8">
+                <div className="space-y-3">
+                  <label htmlFor="name" className="text-sm font-medium text-foreground ml-1">Your Name</label>
                   <Input
+                    id="name"
                     type="text"
-                    placeholder="Your name 👋"
+                    placeholder="Jane Doe"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="rounded-xl border-2 border-blue-200 font-playful"
+                    className="h-12 rounded-xl border-border/60 bg-muted/50 focus:bg-background transition-all"
                     required
                   />
                 </div>
 
-                <div>
+                <div className="space-y-3">
+                  <label htmlFor="email" className="text-sm font-medium text-foreground ml-1">Email Address</label>
                   <Input
+                    id="email"
                     type="email"
-                    placeholder="Your email address 📧"
+                    placeholder="jane@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="rounded-xl border-2 border-blue-200 font-playful"
+                    className="h-12 rounded-xl border-border/60 bg-muted/50 focus:bg-background transition-all"
                     required
                   />
                 </div>
 
-                <div>
+                <div className="space-y-3">
+                  <label htmlFor="message" className="text-sm font-medium text-foreground ml-1">Your Message</label>
                   <Textarea
-                    placeholder="Tell us what's on your mind... 💭"
+                    id="message"
+                    placeholder="How can we help you today?"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="rounded-xl border-2 border-blue-200 font-playful min-h-32"
+                    className="rounded-xl border-border/60 bg-muted/50 focus:bg-background transition-all min-h-32 p-4"
                     required
                   />
                 </div>
@@ -179,15 +195,15 @@ export default function ContactPage() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 font-playful"
+                  className="w-full h-14 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-lg shadow-lg shadow-primary/20 transition-all duration-300"
                 >
                   {loading ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="flex items-center gap-3">
+                      <div className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
                       Sending...
                     </div>
                   ) : (
-                    "Send Message 🚀"
+                    "Send Message"
                   )}
                 </Button>
               </form>
@@ -195,38 +211,54 @@ export default function ContactPage() {
           </Card>
 
           {/* Contact Info */}
-          <div className="space-y-8">
-            <Card className="shadow-lg rounded-2xl border-2 border-green-200">
-              <CardContent className="p-6 text-center space-y-4">
-                <Mail className="w-8 h-8 text-green-500 mx-auto" />
-                <h3 className="text-xl font-bold font-playful text-green-700">Email Us</h3>
-                <p className="text-green-600 font-playful">meaningwithai@gmail.com</p>
-                <p className="text-sm text-green-500 font-playful">We typically respond within 24 hours!</p>
+          <div className="lg:col-span-2 space-y-8">
+            <Card className="shadow-xl rounded-2xl border-border/50 bg-card overflow-hidden hover:border-primary/30 transition-colors">
+              <CardContent className="p-8 space-y-6">
+                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Mail className="w-6 h-6 text-primary" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-serif font-medium text-foreground">Email Us</h3>
+                  <p className="text-primary font-medium">meaningwithai@gmail.com</p>
+                  <p className="text-sm text-muted-foreground pt-1">
+                    We typically respond within 24 hours!
+                  </p>
+                </div>
               </CardContent>
             </Card>
 
-            <Card className="shadow-lg rounded-2xl border-2 border-yellow-200">
-              <CardContent className="p-6 text-center space-y-4">
-                <Heart className="w-8 h-8 text-yellow-500 mx-auto" />
-                <h3 className="text-xl font-bold font-playful text-yellow-700">We Love Feedback!</h3>
-                <p className="text-yellow-600 font-playful">
-                  Your suggestions help us make Visualize Dictionary better for all learners. Every idea matters! 🌟
-                </p>
+            <Card className="shadow-xl rounded-2xl border-border/50 bg-card overflow-hidden hover:border-primary/30 transition-colors">
+              <CardContent className="p-8 space-y-6">
+                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Heart className="w-6 h-6 text-primary" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-serif font-medium text-foreground">We Love Feedback</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Your suggestions help us make Visualize Dictionary better for all learners. Every idea matters to us!
+                  </p>
+                </div>
               </CardContent>
             </Card>
 
-            <Card className="shadow-lg rounded-2xl border-2 border-purple-200">
-              <CardContent className="p-6 text-center space-y-4">
-                <div className="text-4xl">🎯</div>
-                <h3 className="text-xl font-bold font-playful text-purple-700">Our Mission</h3>
-                <p className="text-purple-600 font-playful">
-                  Making learning fun and visual for children everywhere. Together, we’re building a world where every word comes to life!
-                </p>
+            <Card className="shadow-xl rounded-2xl border-border/50 bg-primary text-primary-foreground overflow-hidden shadow-primary/20">
+              <CardContent className="p-8 space-y-6">
+                <div className="h-12 w-12 rounded-xl bg-white/20 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-white" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-serif font-medium text-white">Our Mission</h3>
+                  <p className="text-primary-foreground/90 leading-relaxed">
+                    Making learning visual and accessible for children everywhere. Together, we’re building a world where every word comes to life.
+                  </p>
+                </div>
               </CardContent>
             </Card>
           </div>
         </div>
       </main>
+
+      <Footer />
     </div>
   )
 }

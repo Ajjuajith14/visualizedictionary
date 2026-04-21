@@ -1,37 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 const loadingMessages = [
-  { text: "Creating magic for you", emoji: "✨", color: "text-blue-600" },
-  { text: "Gathering word wisdom", emoji: "📚", color: "text-purple-600" },
-  { text: "Painting your picture", emoji: "🎨", color: "text-pink-600" },
-  { text: "Crafting perfect examples", emoji: "💡", color: "text-yellow-600" },
-  { text: "Adding pronunciation magic", emoji: "🔊", color: "text-green-600" },
-  {
-    text: "Polishing your learning card",
-    emoji: "⭐",
-    color: "text-orange-600",
-  },
-  { text: "Almost ready to learn", emoji: "🚀", color: "text-red-600" },
-  {
-    text: "Final touches of brilliance",
-    emoji: "🌟",
-    color: "text-indigo-600",
-  },
+  { text: "Creating magic for you", icon: "sparkles" },
+  { text: "Gathering word wisdom", icon: "book" },
+  { text: "Painting your picture", icon: "palette" },
+  { text: "Crafting perfect examples", icon: "lightbulb" },
+  { text: "Adding pronunciation magic", icon: "volume" },
+  { text: "Polishing your learning card", icon: "star" },
+  { text: "Almost ready to learn", icon: "rocket" },
+  { text: "Final touches of brilliance", icon: "sparkle" },
 ];
 
-export function LoadingMessages() {
+export function LoadingMessages({ className }: { className?: string }) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setIsVisible(false);
-      setTimeout(() => {
-        setCurrentIndex((prev) => (prev + 1) % loadingMessages.length);
-        setIsVisible(true);
-      }, 200);
+      setCurrentIndex((prev) => (prev + 1) % loadingMessages.length);
     }, 2000);
 
     return () => clearInterval(interval);
@@ -40,31 +29,43 @@ export function LoadingMessages() {
   const currentMessage = loadingMessages[currentIndex];
 
   return (
-    <div className="text-center space-y-6">
-      <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto" />
-
-      <div
-        className={`transition-opacity duration-200 ${
-          isVisible ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <p
-          className={`text-2xl font-playful ${currentMessage.color} flex items-center justify-center gap-3`}
-        >
-          <span className="text-3xl animate-bounce">
-            {currentMessage.emoji}
-          </span>
-          {currentMessage.text}
-        </p>
+    <div className={cn("flex flex-col items-center justify-center py-16", className)}>
+      {/* Elegant spinner */}
+      <div className="relative mb-8">
+        <div className="w-16 h-16 rounded-full border-2 border-primary/20" />
+        <div className="absolute inset-0 w-16 h-16 rounded-full border-2 border-transparent border-t-primary animate-spin" />
+        <div className="absolute inset-2 w-12 h-12 rounded-full border-2 border-transparent border-b-primary/50 animate-spin" style={{ animationDirection: "reverse", animationDuration: "1.5s" }} />
       </div>
 
-      <div className="flex justify-center gap-2 mt-4">
+      {/* Message */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentIndex}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.3 }}
+          className="text-center"
+        >
+          <p className="font-serif text-xl text-foreground">
+            {currentMessage.text}
+          </p>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Progress dots */}
+      <div className="flex items-center gap-2 mt-6">
         {loadingMessages.map((_, index) => (
           <div
             key={index}
-            className={`w-2 h-2 rounded-full transition-colors duration-300 ${
-              index === currentIndex ? "bg-blue-600" : "bg-gray-300"
-            }`}
+            className={cn(
+              "h-1.5 rounded-full transition-all duration-500",
+              index === currentIndex
+                ? "w-6 bg-primary"
+                : index < currentIndex
+                ? "w-1.5 bg-primary/60"
+                : "w-1.5 bg-primary/20"
+            )}
           />
         ))}
       </div>
