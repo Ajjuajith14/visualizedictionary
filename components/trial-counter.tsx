@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 interface TrialCounterProps {
   maxSearches?: number;
   onUpgradeClick?: () => void;
+  reactCount: number;
 }
 
 const STORAGE_KEY = "visual-dictionary-trial";
@@ -19,43 +20,20 @@ interface TrialData {
 }
 
 export function TrialCounter({
-  maxSearches = 10,
+  maxSearches = 5,
   onUpgradeClick,
+  reactCount,
 }: TrialCounterProps) {
-  const [searchCount, setSearchCount] = useState(0);
   const [isDismissed, setIsDismissed] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const data: TrialData = JSON.parse(stored);
-      const today = new Date().toDateString();
-
-      if (data.lastResetDate !== today) {
-        const newData: TrialData = {
-          searchCount: 0,
-          lastResetDate: today,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
-        setSearchCount(0);
-      } else {
-        setSearchCount(data.searchCount);
-      }
-    } else {
-      const newData: TrialData = {
-        searchCount: 0,
-        lastResetDate: new Date().toDateString(),
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
-    }
-
     const timer = setTimeout(() => setIsVisible(true), 1500);
     return () => clearTimeout(timer);
   }, []);
 
-  const remainingSearches = Math.max(0, maxSearches - searchCount);
-  const percentUsed = (searchCount / maxSearches) * 100;
+  const remainingSearches = Math.max(0, maxSearches - reactCount);
+  const percentUsed = (reactCount / maxSearches) * 100;
   const isLow = remainingSearches <= 3;
   const isExhausted = remainingSearches === 0;
 
@@ -73,7 +51,11 @@ export function TrialCounter({
         <div
           className={cn(
             "bg-card rounded-2xl shadow-xl shadow-black/10 p-5 max-w-xs border",
-            isExhausted ? "border-destructive/40" : isLow ? "border-yellow-500/40" : "border-border/60"
+            isExhausted
+              ? "border-destructive/40"
+              : isLow
+                ? "border-yellow-500/40"
+                : "border-border/60",
           )}
         >
           <div className="flex items-start justify-between gap-4">
@@ -84,8 +66,8 @@ export function TrialCounter({
                   isExhausted
                     ? "bg-destructive/10"
                     : isLow
-                    ? "bg-yellow-500/10"
-                    : "bg-primary/10"
+                      ? "bg-yellow-500/10"
+                      : "bg-primary/10",
                 )}
               >
                 <Search
@@ -94,11 +76,12 @@ export function TrialCounter({
                     isExhausted
                       ? "text-destructive"
                       : isLow
-                      ? "text-yellow-600"
-                      : "text-primary"
+                        ? "text-yellow-600"
+                        : "text-primary",
                   )}
                 />
               </div>
+
               <div>
                 <p className="font-medium text-foreground text-sm">
                   {isExhausted
@@ -135,8 +118,8 @@ export function TrialCounter({
                   isExhausted
                     ? "bg-destructive"
                     : isLow
-                    ? "bg-yellow-500"
-                    : "bg-primary"
+                      ? "bg-yellow-500"
+                      : "bg-primary",
                 )}
               />
             </div>
@@ -160,40 +143,65 @@ export function TrialCounter({
 }
 
 export function useTrialCounter() {
-  const incrementSearch = () => {
+  const incrementSearch = useCallback(() => {
+    if (typeof window === "undefined") return 0;
+    
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const data: TrialData = JSON.parse(stored);
-      const today = new Date().toDateString();
+    const today = new Date().toDateString();
+    let data: TrialData;
 
+    if (stored) {
+      data = JSON.parse(stored);
       if (data.lastResetDate === today) {
         data.searchCount += 1;
       } else {
         data.searchCount = 1;
         data.lastResetDate = today;
       }
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      return data.searchCount;
+    } else {
+      data = {
+        searchCount: 1,
+        lastResetDate: today,
+      };
     }
-    return 0;
-  };
 
-  const getSearchCount = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return data.searchCount;
+  }, []);
+
+  const getSearchCount = useCallback(() => {
+    if (typeof window === "undefined") return 0;
+
     const stored = localStorage.getItem(STORAGE_KEY);
+    const today = new Date().toDateString();
+
     if (stored) {
       const data: TrialData = JSON.parse(stored);
-      const today = new Date().toDateString();
       if (data.lastResetDate === today) {
         return data.searchCount;
       }
+      
+      // If it's a new day, reset it
+      const newData: TrialData = {
+        searchCount: 0,
+        lastResetDate: today,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+      return 0;
     }
+    
+    // Initialize if not exists
+    const newData: TrialData = {
+      searchCount: 0,
+      lastResetDate: today,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
     return 0;
-  };
+  }, []);
 
-  const canSearch = (maxSearches: number = 10) => {
+  const canSearch = useCallback((maxSearches: number = 5) => {
     return getSearchCount() < maxSearches;
-  };
+  }, [getSearchCount]);
 
   return { incrementSearch, getSearchCount, canSearch };
 }

@@ -49,7 +49,13 @@ export default function HomePage() {
   const [hasSearched, setHasSearched] = useState(false);
   
   const resultsRef = useRef<HTMLDivElement>(null);
-  const { incrementSearch, canSearch } = useTrialCounter();
+  const { incrementSearch, canSearch, getSearchCount } = useTrialCounter();
+  const [reactCount, setReactCount] = useState(0);
+
+  // Initialize count on mount
+  useEffect(() => {
+    setReactCount(getSearchCount());
+  }, [getSearchCount]);
 
   // Scroll to results when they are ready
   useEffect(() => {
@@ -58,8 +64,10 @@ export default function HomePage() {
     }
   }, [wordData, isLoading, hasSearched]);
 
+
+
   const handleSearch = useCallback(async (word: string) => {
-    if (!canSearch(10)) {
+    if (!canSearch(5)) {
       setShowUpgradeModal(true);
       toast.error("Daily search limit reached. Upgrade for unlimited access!");
       return;
@@ -88,7 +96,8 @@ export default function HomePage() {
 
       const data = await searchResponse.json();
       setWordData(data);
-      incrementSearch();
+      const newCount = incrementSearch();
+      setReactCount(newCount);
       
       // Stop "Global Loading" once we have the definition
       // This allows WordResult to show the definition while the image is still being generated
@@ -301,7 +310,7 @@ export default function HomePage() {
       </main>
 
       {/* Trial Counter */}
-      <TrialCounter onUpgradeClick={() => setShowUpgradeModal(true)} />
+      <TrialCounter onUpgradeClick={() => setShowUpgradeModal(true)} reactCount={reactCount} />
 
       {/* Feedback Button */}
       <FeedbackButton onClick={() => setShowFeedbackModal(true)} />

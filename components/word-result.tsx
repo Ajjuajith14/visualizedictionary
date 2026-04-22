@@ -167,7 +167,7 @@ export function WordResult({ data, imageUrl, onWordClick }: WordResultProps) {
               {/* Image Section - Balanced ratio for desktop */}
               <div className="mt-6 md:mt-8">
                 {imageUrl && !imageError ? (
-                  <div className="relative w-full h-[220px] sm:h-[260px] md:h-[320px] lg:h-[400px] bg-muted rounded-xl md:rounded-2xl overflow-hidden shadow-inner">
+                  <div className="relative w-full h-[220px] sm:h-[260px] md:h-[320px] lg:h-[600px] bg-muted rounded-xl md:rounded-2xl overflow-hidden shadow-inner">
                     {imageLoading && (
                       <div className="absolute inset-0 flex items-center justify-center bg-muted">
                         <Loader2 className="h-6 w-6 md:h-8 md:w-8 animate-spin text-muted-foreground" />
